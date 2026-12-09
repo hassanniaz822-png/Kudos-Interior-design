@@ -1,0 +1,6 @@
+{
+  "name": "Kudos Interior Designs",
+  "description": "Bespoke luxury kitchens, architectural fitted wardrobes, and curated timber & stone flooring crafted across the UK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
