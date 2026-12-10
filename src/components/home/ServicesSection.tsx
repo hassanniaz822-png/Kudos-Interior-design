@@ -1,24 +1,20 @@
 import { homeData } from '@/data/homeData';
-import { SectionHeading } from '@/components/ui/SectionHeading';
+import { MEDIA_ASSETS } from '@/data/media';
 import { ServiceCard } from '@/components/cards/ServiceCard';
 
 export function ServicesSection() {
-  const { servicesIntro, featuredServiceCards } = homeData;
-
   return (
-    <section className="bg-bg-secondary py-20 lg:py-28 border-b border-border-subtle">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10">
-        <SectionHeading
-          eyebrow={servicesIntro.kicker}
-          title={servicesIntro.title}
-          subtitle={servicesIntro.subtitle}
-          align="center"
-          theme="light"
-          className="mb-14 lg:mb-16"
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
-          {featuredServiceCards.map((card) => (
+    <section
+      className="relative bg-[#23262D] py-16 lg:py-24 border-b border-white/10"
+      style={{
+        backgroundImage: `url(${MEDIA_ASSETS.brand.bgPattern1})`,
+        backgroundPosition: 'top center',
+        backgroundRepeat: 'no-repeat',
+      }}
+    >
+      <div className="max-w-[1290px] mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          {homeData.featuredServiceCards.map((card) => (
             <ServiceCard key={card.id} card={card} />
           ))}
         </div>

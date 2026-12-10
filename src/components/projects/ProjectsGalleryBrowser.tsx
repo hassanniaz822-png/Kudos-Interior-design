@@ -63,10 +63,10 @@ export function ProjectsGalleryBrowser({
             role="tab"
             aria-selected={activeCategory === 'ALL'}
             onClick={() => setActiveCategory('ALL')}
-            className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+            className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
               activeCategory === 'ALL'
-                ? 'bg-text-primary text-surface border border-text-primary'
-                : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+                ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+                : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
             }`}
           >
             {copy.allFilterLabel} ({projects.length})
@@ -82,10 +82,10 @@ export function ProjectsGalleryBrowser({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(category)}
-                className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
                   isActive
-                    ? 'bg-text-primary text-surface border border-text-primary'
-                    : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+                    ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+                    : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
                 }`}
               >
                 {category} ({count})

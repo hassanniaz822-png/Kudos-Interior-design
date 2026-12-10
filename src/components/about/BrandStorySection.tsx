@@ -27,7 +27,7 @@ export function BrandStorySection() {
             <div className="grid grid-cols-3 gap-6 pt-6 border-t border-border-subtle">
               {heritage.metrics.map((metric) => (
                 <div key={metric.label}>
-                  <p className="font-serif text-2xl sm:text-3xl font-medium text-text-primary tabular-nums">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-[#202020] tabular-nums">
                     {metric.value}
                   </p>
                   <p className="text-xs text-text-muted mt-1 leading-snug">
@@ -43,10 +43,10 @@ export function BrandStorySection() {
             <div className="relative pt-4 pr-4 sm:pt-6 sm:pr-6 pb-10 sm:pb-14">
               <div
                 aria-hidden="true"
-                className="absolute top-0 right-0 left-8 bottom-16 sm:left-12 sm:bottom-20 border border-[#B89768]/45 pointer-events-none"
+                className="absolute top-0 right-0 left-8 bottom-16 sm:left-12 sm:bottom-20 border border-[#DAA14C]/45 pointer-events-none"
               />
 
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-bg-secondary border border-border-subtle">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F8F8F8] border border-[#E8E8E8]">
                 <Image
                   src={heritage.imageUrl}
                   alt={heritage.imageAlt}
@@ -56,7 +56,7 @@ export function BrandStorySection() {
                 />
               </div>
 
-              <div className="relative sm:absolute sm:bottom-0 sm:left-0 mt-4 sm:mt-0 w-full sm:w-56 md:w-64 aspect-[4/3] overflow-hidden bg-surface border border-border-subtle shadow-[0_18px_40px_rgba(28,27,26,0.1)]">
+              <div className="relative sm:absolute sm:bottom-0 sm:left-0 mt-4 sm:mt-0 w-full sm:w-56 md:w-64 aspect-[4/3] overflow-hidden bg-white border border-[#E8E8E8] shadow-[0_18px_40px_rgba(28,27,26,0.1)]">
                 <Image
                   src={heritage.secondaryImageUrl}
                   alt={heritage.secondaryImageAlt}
@@ -66,8 +66,8 @@ export function BrandStorySection() {
                 />
               </div>
 
-              <div className="mt-4 sm:mt-0 sm:absolute sm:bottom-3 sm:right-6 bg-surface border border-border-subtle px-5 py-3.5 shadow-[0_12px_30px_rgba(28,27,26,0.06)]">
-                <p className="font-serif text-lg text-text-primary">
+              <div className="mt-4 sm:mt-0 sm:absolute sm:bottom-3 sm:right-6 bg-white border border-[#E8E8E8] px-5 py-3.5 shadow-[0_12px_30px_rgba(28,27,26,0.06)]">
+                <p className="text-lg font-bold text-[#202020]">
                   {heritage.establishedYear}
                 </p>
               </div>

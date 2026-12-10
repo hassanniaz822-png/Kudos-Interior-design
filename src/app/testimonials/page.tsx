@@ -24,8 +24,8 @@ export default function TestimonialsPage() {
         imageAlt={testimonialsPageCopy.heroImageAlt}
       />
 
-      <section className="bg-bg-primary py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10">
+      <section className="bg-white py-16 lg:py-24">
+        <div className="max-w-[1290px] mx-auto px-5 sm:px-8">
           <TestimonialsBrowser
             testimonials={testimonialsData}
             copy={testimonialsPageCopy}

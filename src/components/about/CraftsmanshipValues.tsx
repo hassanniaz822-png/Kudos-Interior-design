@@ -29,16 +29,16 @@ export function CraftsmanshipValues() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-4 pb-6 mb-6 border-b border-border-subtle">
-                    <span className="font-serif text-2xl text-[#B89768] tabular-nums">
+                    <span className="text-2xl font-extrabold text-[#DAA14C] tabular-nums">
                       {item.indexNumber}
                     </span>
                     <IconComponent
-                      className="w-5 h-5 text-text-primary/80"
+                      className="w-5 h-5 text-[#202020]/80"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="font-serif text-2xl font-normal text-text-primary mb-3 leading-snug">
+                  <h3 className="text-xl font-bold text-[#202020] mb-3 leading-snug">
                     {item.title}
                   </h3>
                   <p className="text-sm text-text-muted leading-relaxed">

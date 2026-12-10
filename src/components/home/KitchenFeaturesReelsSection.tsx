@@ -1,6 +1,8 @@
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowRight, Check, Play } from 'lucide-react';
+import { Play, X } from 'lucide-react';
 import { homeData } from '@/data/homeData';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Button } from '@/components/ui/Button';
@@ -8,52 +10,39 @@ import { Button } from '@/components/ui/Button';
 export function KitchenFeaturesReelsSection() {
   const { kitchenFeaturesReels } = homeData;
   const { reelPreview } = kitchenFeaturesReels;
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   return (
-    <section className="bg-bg-primary py-20 lg:py-28 border-b border-border-subtle">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Column: Editorial Copy & Watch Reels CTA */}
+    <section className="bg-[#23262D] py-16 lg:py-24 border-b border-white/10">
+      <div className="max-w-[1290px] mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Left Column */}
           <div className="lg:col-span-6 space-y-6">
             <SectionHeading
               eyebrow={kitchenFeaturesReels.kicker}
               title={kitchenFeaturesReels.title}
               align="left"
-              theme="light"
+              theme="dark"
             />
 
-            <p className="text-base text-text-muted leading-relaxed">
+            <p className="text-[15px] sm:text-base text-[#C4C8CF] leading-relaxed">
               {kitchenFeaturesReels.description}
             </p>
 
-            <ul className="space-y-3 pt-1">
-              {kitchenFeaturesReels.highlights.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-3 text-sm font-medium text-text-primary"
-                >
-                  <Check
-                    className="w-4 h-4 text-[#C69749] shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="pt-3">
+            <div className="pt-2">
               <Button href={kitchenFeaturesReels.ctaHref} variant="primary" size="lg">
-                <span>{kitchenFeaturesReels.ctaLabel}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                {kitchenFeaturesReels.ctaLabel}
               </Button>
             </div>
           </div>
 
-          {/* Right Column: Interactive Reel Showcase Preview Card */}
+          {/* Right Column: Interactive Video Lightbox Trigger */}
           <div className="lg:col-span-6">
-            <Link
-              href={reelPreview.href}
-              className="group relative block aspect-[4/3] w-full overflow-hidden bg-[#191C20] border border-border-subtle shadow-[0_20px_50px_rgba(28,27,26,0.12)]"
+            <button
+              type="button"
+              onClick={() => setIsVideoOpen(true)}
+              aria-label={`Play video: ${reelPreview.title}`}
+              className="group relative block w-full aspect-[16/10] overflow-hidden bg-[#30373E] border border-white/10 hover:border-[#DAA14C] transition-colors cursor-pointer text-left"
             >
               <Image
                 src={reelPreview.imageUrl}
@@ -64,29 +53,64 @@ export function KitchenFeaturesReelsSection() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/25"
+                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20"
               />
 
-              {/* Centered Play Button */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#C69749] text-[#1C1B1A] shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110">
+                <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#DAA14C] text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110">
                   <Play className="w-6 h-6 fill-current ml-0.5" aria-hidden="true" />
                 </span>
               </div>
 
-              {/* Bottom Caption Strip */}
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#C69749] font-medium mb-1.5 tabular-nums">
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#DAA14C] font-bold mb-1">
                   {reelPreview.badge}
                 </p>
-                <p className="font-serif text-2xl text-[#FAF9F6] leading-snug">
+                <p className="text-xl font-bold text-white">
                   {reelPreview.title}
                 </p>
               </div>
-            </Link>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Embedded YouTube Modal */}
+      {isVideoOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={reelPreview.title}
+          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setIsVideoOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl bg-[#23262D] border border-white/15"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+              <p className="text-sm font-bold text-white">{reelPreview.title}</p>
+              <button
+                type="button"
+                onClick={() => setIsVideoOpen(false)}
+                aria-label="Close video"
+                className="p-1.5 text-[#9B9B9B] hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="relative aspect-video w-full bg-black">
+              <iframe
+                src="https://www.youtube.com/embed/bMKEkDTpl7M?autoplay=1&rel=0"
+                title={reelPreview.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

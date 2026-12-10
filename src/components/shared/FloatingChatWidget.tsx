@@ -4,15 +4,15 @@ export function FloatingChatWidget() {
   const { floatingChat } = siteSettings;
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5">
+    <div className="hidden lg:flex fixed bottom-6 right-6 z-40 items-center gap-2.5">
       <a
         href={floatingChat.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={floatingChat.ariaLabel}
-        className="group inline-flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69749]"
+        className="group inline-flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-gold"
       >
-        <span className="bg-surface text-text-primary border border-border-subtle px-3.5 py-2 text-xs font-medium tracking-wide shadow-[0_10px_28px_rgba(28,27,26,0.16)] transition-transform duration-200 group-hover:-translate-x-0.5 whitespace-nowrap">
+        <span className="bg-white text-[#202020] border border-[#E8E8E8] px-3.5 py-2 text-xs font-semibold shadow-[0_10px_28px_rgba(0,0,0,0.22)] transition-transform duration-200 group-hover:-translate-x-0.5 whitespace-nowrap">
           {floatingChat.badgeLabel}
         </span>
 

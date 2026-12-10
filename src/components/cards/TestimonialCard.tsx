@@ -3,14 +3,25 @@ import type { TestimonialItem } from '@/types/content';
 
 interface TestimonialCardProps {
   testimonial: TestimonialItem;
+  theme?: 'light' | 'dark';
 }
 
-export function TestimonialCard({ testimonial }: TestimonialCardProps) {
+export function TestimonialCard({
+  testimonial,
+  theme = 'light',
+}: TestimonialCardProps) {
+  const isDark = theme === 'dark';
+
   return (
-    <article className="h-full flex flex-col justify-between bg-surface border border-border-subtle p-8 lg:p-10">
+    <article
+      className={`h-full flex flex-col justify-between border p-7 lg:p-9 ${
+        isDark
+          ? 'bg-[#30373E] border-white/10'
+          : 'bg-white border-[#E8E8E8] shadow-sm'
+      }`}
+    >
       <div>
-        {/* Rating & Gold Quote Accent */}
-        <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex items-center justify-between gap-4 mb-5">
           <div
             className="flex items-center gap-1"
             aria-label={`Rated ${testimonial.rating} out of 5 stars`}
@@ -20,8 +31,10 @@ export function TestimonialCard({ testimonial }: TestimonialCardProps) {
                 key={index}
                 className={`w-4 h-4 ${
                   index < testimonial.rating
-                    ? 'fill-[#C69749] text-[#C69749]'
-                    : 'text-border-subtle'
+                    ? 'fill-[#DAA14C] text-[#DAA14C]'
+                    : isDark
+                      ? 'text-white/20'
+                      : 'text-[#E8E8E8]'
                 }`}
                 aria-hidden="true"
               />
@@ -29,28 +42,40 @@ export function TestimonialCard({ testimonial }: TestimonialCardProps) {
           </div>
 
           <Quote
-            className="w-6 h-6 text-[#C69749]/75 shrink-0"
+            className="w-6 h-6 text-[#DAA14C]/80 shrink-0"
             aria-hidden="true"
           />
         </div>
 
-        {/* Editorial Serif Quote */}
-        <blockquote className="font-serif italic text-xl lg:text-[22px] text-text-primary leading-relaxed">
+        <blockquote
+          className={`text-[15px] sm:text-base leading-relaxed ${
+            isDark ? 'text-[#E5E7EB]' : 'text-[#535353]'
+          }`}
+        >
           &ldquo;{testimonial.quote}&rdquo;
         </blockquote>
       </div>
 
-      {/* Attribution & Project Type */}
-      <footer className="mt-8 pt-6 border-t border-border-subtle">
-        <p className="text-sm font-medium text-text-primary">
+      <footer
+        className={`mt-7 pt-5 border-t ${
+          isDark ? 'border-white/10' : 'border-[#E8E8E8]'
+        }`}
+      >
+        <p
+          className={`text-base font-bold ${
+            isDark ? 'text-white' : 'text-[#202020]'
+          }`}
+        >
           {testimonial.clientName}
         </p>
-        <p className="text-xs text-text-muted mt-1">
+        <p
+          className={`text-xs mt-1 ${
+            isDark ? 'text-[#9B9B9B]' : 'text-[#535353]'
+          }`}
+        >
           {testimonial.location}
-          <span aria-hidden="true"> · </span>
-          <span className="tabular-nums">{testimonial.completedDate}</span>
         </p>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-accent-gold-hover font-medium mt-3">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-[#DAA14C] font-bold mt-2">
           {testimonial.projectType}
         </p>
       </footer>

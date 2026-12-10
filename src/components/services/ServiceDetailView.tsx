@@ -35,12 +35,11 @@ export function ServiceDetailView({
         imageAlt={service.heroImageAlt}
       />
 
-      {/* Editorial Overview & Craftsmanship */}
-      <section className="bg-bg-primary py-20 lg:py-28 border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left: Philosophy, Features & Lead Time */}
-            <div className="lg:col-span-6 space-y-7">
+      {/* Overview & Craftsmanship */}
+      <section className="bg-white py-16 lg:py-24 border-b border-[#E8E8E8]">
+        <div className="max-w-[1290px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 space-y-6">
               <SectionHeading
                 eyebrow={pageCopy.overviewKicker}
                 title={pageCopy.overviewTitle}
@@ -48,22 +47,22 @@ export function ServiceDetailView({
                 theme="light"
               />
 
-              <p className="text-base text-text-muted leading-relaxed">
+              <p className="text-[15px] sm:text-base text-[#535353] leading-relaxed">
                 {service.description}
               </p>
 
               <div className="pt-2">
-                <p className="text-xs uppercase tracking-[0.2em] text-text-primary font-medium mb-4">
+                <p className="text-xs uppercase tracking-[0.18em] text-[#202020] font-bold mb-4">
                   {pageCopy.highlightsLabel}
                 </p>
                 <ul className="space-y-3">
                   {service.features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-3 text-sm sm:text-base text-text-primary"
+                      className="flex items-start gap-3 text-sm sm:text-[15px] text-[#202020]"
                     >
                       <Check
-                        className="w-4 h-4 text-accent-gold shrink-0 mt-1"
+                        className="w-4 h-4 text-[#DAA14C] shrink-0 mt-1"
                         aria-hidden="true"
                       />
                       <span>{feature}</span>
@@ -72,20 +71,20 @@ export function ServiceDetailView({
                 </ul>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-border-subtle">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-5 border-y border-[#E8E8E8]">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-text-muted mb-1">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#535353] font-bold mb-1">
                     {pageCopy.leadTimeLabel}
                   </p>
-                  <p className="font-serif text-xl text-text-primary tabular-nums">
+                  <p className="text-lg font-bold text-[#202020]">
                     {service.leadTime}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-text-muted mb-1">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#535353] font-bold mb-1">
                     {pageCopy.warrantyLabel}
                   </p>
-                  <p className="font-serif text-xl text-text-primary">
+                  <p className="text-lg font-bold text-[#202020]">
                     {service.warranty}
                   </p>
                 </div>
@@ -101,14 +100,13 @@ export function ServiceDetailView({
               </div>
             </div>
 
-            {/* Right: Architectural Framed Feature Image */}
             <div className="lg:col-span-6">
-              <div className="relative p-4 sm:p-6">
+              <div className="relative p-3 sm:p-5">
                 <div
                   aria-hidden="true"
-                  className="absolute top-0 right-0 left-8 bottom-8 border border-[#B89768]/45 pointer-events-none"
+                  className="absolute top-0 right-0 left-8 bottom-8 border border-[#DAA14C]/45 pointer-events-none"
                 />
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-bg-secondary border border-border-subtle">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F8F8F8] border border-[#E8E8E8]">
                   <Image
                     src={overviewImage.url}
                     alt={overviewImage.alt}
@@ -123,42 +121,42 @@ export function ServiceDetailView({
         </div>
       </section>
 
-      {/* Materials, Technical Specifications & Tactile Finish Swatches */}
-      <section className="bg-bg-secondary py-20 lg:py-28 border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10">
+      {/* Materials, Specifications & Finishes */}
+      <section className="bg-[#F8F8F8] py-16 lg:py-24 border-b border-[#E8E8E8]">
+        <div className="max-w-[1290px] mx-auto px-5 sm:px-8">
           <SectionHeading
             eyebrow={pageCopy.specsKicker}
             title={pageCopy.specsTitle}
             subtitle={pageCopy.specsSubtitle}
             align="center"
             theme="light"
-            className="mb-14 lg:mb-16"
+            className="mb-12 lg:mb-14"
           />
 
           <div
             className={`grid grid-cols-1 ${
               service.specifications.length >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
-            } gap-7 mb-14`}
+            } gap-7 mb-12`}
           >
             {service.specifications.map((spec) => (
               <article
                 key={spec.id}
-                className="bg-surface border border-border-subtle p-8 lg:p-9 flex flex-col"
+                className="bg-white border border-[#E8E8E8] p-7 lg:p-8 flex flex-col"
               >
-                <p className="font-serif text-2xl text-accent-gold mb-2 tabular-nums">
+                <p className="text-2xl font-bold text-[#DAA14C] mb-2 tabular-nums">
                   {spec.indexNumber}
                 </p>
-                <h3 className="font-serif text-2xl font-normal text-text-primary mb-2">
+                <h3 className="text-xl font-bold text-[#202020] mb-2">
                   {spec.title}
                 </h3>
-                <p className="text-sm text-text-muted leading-relaxed mb-6 pb-6 border-b border-border-subtle">
+                <p className="text-sm text-[#535353] leading-relaxed mb-5 pb-5 border-b border-[#E8E8E8]">
                   {spec.subtitle}
                 </p>
-                <ul className="space-y-3 text-sm text-text-primary">
+                <ul className="space-y-3 text-sm text-[#202020]">
                   {spec.items.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <Check
-                        className="w-4 h-4 text-accent-gold shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#DAA14C] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <span className="leading-relaxed">{item}</span>
@@ -169,27 +167,26 @@ export function ServiceDetailView({
             ))}
           </div>
 
-          {/* Signature Palette & Finish Swatches */}
-          <div className="bg-surface border border-border-subtle p-8 lg:p-10">
-            <h3 className="font-serif text-2xl font-normal text-text-primary mb-6">
+          <div className="bg-white border border-[#E8E8E8] p-7 lg:p-9">
+            <h3 className="text-xl font-bold text-[#202020] mb-6">
               {pageCopy.finishesTitle}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {service.finishes.map((finish) => (
                 <div
                   key={finish.name}
-                  className="flex items-center gap-4 border border-border-subtle bg-bg-primary p-4"
+                  className="flex items-center gap-4 border border-[#E8E8E8] bg-[#F8F8F8] p-4"
                 >
                   <span
-                    className="w-12 h-12 border border-border-subtle shrink-0"
+                    className="w-11 h-11 border border-[#E8E8E8] shrink-0"
                     style={{ backgroundColor: finish.hexPreview }}
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-sm font-medium text-text-primary">
+                    <p className="text-sm font-bold text-[#202020]">
                       {finish.name}
                     </p>
-                    <p className="text-xs text-text-muted mt-0.5">{finish.tone}</p>
+                    <p className="text-xs text-[#535353] mt-0.5">{finish.tone}</p>
                   </div>
                 </div>
               ))}
@@ -200,9 +197,9 @@ export function ServiceDetailView({
 
       {/* Related Projects Grid */}
       {relatedProjects.length > 0 && (
-        <section className="bg-bg-primary py-20 lg:py-28">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10">
-            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-14">
+        <section className="bg-white py-16 lg:py-24">
+          <div className="max-w-[1290px] mx-auto px-5 sm:px-8">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
               <SectionHeading
                 eyebrow={pageCopy.relatedProjectsKicker}
                 title={pageCopy.relatedProjectsTitle}

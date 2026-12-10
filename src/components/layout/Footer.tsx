@@ -7,10 +7,10 @@ import {
   ArrowUp,
   CheckCircle2,
   Instagram,
-  Linkedin,
   Mail,
   MapPin,
   Phone,
+  Youtube,
 } from 'lucide-react';
 import { siteSettings } from '@/data/siteSettings';
 import { KudosLogo } from '@/components/shared/KudosLogo';
@@ -20,8 +20,8 @@ function SocialIcon({ platform }: { platform: SocialLink['platform'] }) {
   if (platform === 'Instagram') {
     return <Instagram className="w-4 h-4" aria-hidden="true" />;
   }
-  if (platform === 'LinkedIn') {
-    return <Linkedin className="w-4 h-4" aria-hidden="true" />;
+  if (platform === 'YouTube') {
+    return <Youtube className="w-4 h-4" aria-hidden="true" />;
   }
   if (platform === 'Pinterest') {
     return (
@@ -38,6 +38,18 @@ function SocialIcon({ platform }: { platform: SocialLink['platform'] }) {
         <path d="M8 20l4-9" />
         <path d="M10.7 14c.437 1.263 1.43 2 2.55 2c2.071 0 3.75-1.554 3.75-4a5 5 0 1 0-9.7 1.7" />
         <circle cx="12" cy="12" r="9" />
+      </svg>
+    );
+  }
+  if (platform === 'Houzz') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className="w-4 h-4"
+        aria-hidden="true"
+      >
+        <path d="M12.5 3L5 7.4V21h5.2v-5.8h3.6V21H19V11.2L12.5 7.5V3z" />
       </svg>
     );
   }
@@ -62,7 +74,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function Footer() {
   const { footer } = siteSettings;
   const { newsletter } = footer;
-  const currentYear = new Date().getFullYear();
   const phoneHref = `tel:${siteSettings.phone.replace(/[^+\d]/g, '')}`;
   const emailHref = `mailto:${siteSettings.email}`;
 
@@ -94,40 +105,39 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#181A1C] text-[#FAF9F6] border-t border-white/10">
+    <footer className="bg-[#23262D] text-white border-t border-white/10">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 xl:px-10 pt-16 lg:pt-20 pb-10">
-        {/* Main Multi-Column Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14">
           {/* Column 1: Brand Block, Contact Info & Socials */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 space-y-5">
             <KudosLogo size="lg" />
 
-            <p className="text-sm text-[#B5B0A8] leading-relaxed">
+            <p className="text-sm text-[#9B9B9B] leading-relaxed">
               {footer.brandSummary}
             </p>
 
-            <ul className="space-y-3 text-sm text-[#D8D3CB]">
+            <ul className="space-y-3 text-sm text-[#EDEDED]">
               <li className="flex items-start gap-2.5">
                 <MapPin
-                  className="w-4 h-4 text-[#C69749] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-accent-gold shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>{siteSettings.showroomAddress.fullAddress}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#C69749] shrink-0" aria-hidden="true" />
+                <Phone className="w-4 h-4 text-accent-gold shrink-0" aria-hidden="true" />
                 <a
                   href={phoneHref}
-                  className="hover:text-[#C69749] transition-colors tabular-nums"
+                  className="hover:text-accent-gold transition-colors tabular-nums"
                 >
                   {siteSettings.phone}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#C69749] shrink-0" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-accent-gold shrink-0" aria-hidden="true" />
                 <a
                   href={emailHref}
-                  className="hover:text-[#C69749] transition-colors break-all"
+                  className="hover:text-accent-gold transition-colors break-all"
                 >
                   {siteSettings.email}
                 </a>
@@ -142,7 +152,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="inline-flex items-center justify-center w-9 h-9 border border-white/15 text-[#D8D3CB] hover:border-[#C69749] hover:text-[#C69749] transition-colors"
+                  className="inline-flex items-center justify-center w-9 h-9 bg-[#30373E] border border-white/10 text-white/85 hover:border-accent-gold hover:text-accent-gold transition-colors"
                 >
                   <SocialIcon platform={social.platform} />
                 </a>
@@ -150,19 +160,19 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Columns 2-4: GERMAN KITCHENS, FITTED WARDROBES, QUICK LINKS */}
+          {/* Columns 2-4: German Kitchens, Fitted Wardrobes, Quick Links */}
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-8 lg:gap-6">
             {footer.linkColumns.map((column) => (
               <div key={column.id}>
-                <h3 className="font-sans text-xs uppercase tracking-[0.2em] text-[#C69749] font-semibold mb-5 pb-2.5 border-b border-white/10">
+                <h3 className="text-xs uppercase tracking-[0.16em] text-white font-bold mb-5 pb-2.5 border-b border-white/10">
                   {column.title}
                 </h3>
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   {column.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-sm text-[#D8D3CB] hover:text-[#C69749] transition-colors inline-flex items-center gap-1.5"
+                        className="text-sm text-[#9B9B9B] hover:text-accent-gold transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>{link.label}</span>
                       </Link>
@@ -173,14 +183,14 @@ export function Footer() {
             ))}
           </div>
 
-          {/* Column 5: PLANNING HOME RENOVATION? Newsletter Subscription Box */}
+          {/* Column 5: Planning Home Renovation? Newsletter Box */}
           <div className="md:col-span-2 lg:col-span-3">
-            <div className="bg-[#1F2327] border border-white/10 p-6 sm:p-7 h-full flex flex-col justify-between">
+            <div className="bg-[#30373E] border border-white/10 p-6 sm:p-7 h-full flex flex-col justify-between">
               <div>
-                <h3 className="font-sans text-xs uppercase tracking-[0.2em] text-[#C69749] font-semibold mb-3">
+                <h3 className="text-xs uppercase tracking-[0.14em] text-accent-gold font-bold mb-3">
                   {newsletter.heading}
                 </h3>
-                <p className="text-sm text-[#D8D3CB] leading-relaxed mb-5">
+                <p className="text-sm text-[#EDEDED] leading-relaxed mb-5">
                   {newsletter.description}
                 </p>
 
@@ -188,21 +198,21 @@ export function Footer() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="bg-[#181A1C] border border-[#C69749]/45 p-4 space-y-2.5"
+                    className="bg-[#23262D] border border-accent-gold/50 p-4 space-y-2.5"
                   >
-                    <div className="flex items-center gap-2 text-[#C69749]">
+                    <div className="flex items-center gap-2 text-accent-gold">
                       <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <p className="text-xs uppercase tracking-[0.16em] font-semibold">
+                      <p className="text-xs uppercase tracking-[0.12em] font-bold">
                         {newsletter.confirmationTitle}
                       </p>
                     </div>
-                    <p className="text-xs text-[#D8D3CB] leading-relaxed">
+                    <p className="text-xs text-[#EDEDED] leading-relaxed">
                       {newsletter.confirmationMessage}
                     </p>
                     <button
                       type="button"
                       onClick={() => setIsSubscribed(false)}
-                      className="text-[11px] uppercase tracking-[0.16em] text-[#C69749] hover:text-[#FAF9F6] transition-colors underline underline-offset-4 cursor-pointer"
+                      className="text-[11px] uppercase tracking-[0.14em] text-accent-gold hover:text-white transition-colors underline underline-offset-4 cursor-pointer"
                     >
                       {newsletter.resetLabel}
                     </button>
@@ -224,7 +234,7 @@ export function Footer() {
                         placeholder={newsletter.emailPlaceholder}
                         aria-label={newsletter.emailAriaLabel}
                         aria-invalid={Boolean(errorMessage)}
-                        className="w-full bg-[#181A1C] border border-white/15 px-4 py-3 text-sm text-[#FAF9F6] placeholder:text-[#9E9990] focus:border-[#C69749] focus:outline-none transition-colors"
+                        className="w-full bg-[#23262D] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-[#9B9B9B] focus:border-accent-gold focus:outline-none transition-colors"
                       />
                       {errorMessage && (
                         <p className="text-xs text-[#E5989B] mt-2" role="alert">
@@ -235,7 +245,7 @@ export function Footer() {
 
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#C69749] hover:bg-[#B89768] text-[#1C1B1A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-accent-gold hover:bg-accent-gold-hover text-white px-5 py-3 text-xs font-extrabold uppercase tracking-[0.11em] transition-colors cursor-pointer"
                     >
                       <span>{newsletter.submitLabel}</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -244,7 +254,7 @@ export function Footer() {
                 )}
               </div>
 
-              <p className="text-[11px] text-[#9E9990] mt-5 pt-4 border-t border-white/10">
+              <p className="text-[11px] text-[#9B9B9B] mt-5 pt-4 border-t border-white/10">
                 {newsletter.privacyNote}
               </p>
             </div>
@@ -252,17 +262,15 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright & Policy Bar */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8A49E]">
-          <p className="tabular-nums text-center sm:text-left">
-            &copy; {currentYear} {footer.copyrightEntity}
-          </p>
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9B9B9B]">
+          <p className="text-center sm:text-left">{siteSettings.copyright}</p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
             {footer.legalLinks.map((legal) => (
               <Link
                 key={legal.href}
                 href={legal.href}
-                className="hover:text-[#C69749] transition-colors"
+                className="hover:text-accent-gold transition-colors"
               >
                 {legal.label}
               </Link>
@@ -271,7 +279,7 @@ export function Footer() {
             <button
               type="button"
               onClick={handleBackToTop}
-              className="inline-flex items-center gap-1.5 text-[#FAF9F6] hover:text-[#C69749] transition-colors uppercase tracking-[0.16em] text-[11px] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-white hover:text-accent-gold transition-colors uppercase tracking-[0.14em] text-[11px] font-bold cursor-pointer"
             >
               <span>{footer.backToTopLabel}</span>
               <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />

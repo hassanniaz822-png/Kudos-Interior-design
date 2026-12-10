@@ -1,27 +1,16 @@
 import type { Metadata } from 'next';
-import { fittedWardrobesPageCopy, servicesData } from '@/data/servicesData';
-import { projectsData } from '@/data/projectsData';
-import { ServiceDetailView } from '@/components/services/ServiceDetailView';
+import { servicesData } from '@/data/servicesData';
+import { WardrobesLandingView } from '@/components/wardrobes/WardrobesLandingView';
 
 const wardrobesService = servicesData.find(
   (service) => service.slug === 'fitted-wardrobes'
 )!;
 
 export const metadata: Metadata = {
-  title: wardrobesService.title,
+  title: 'Bespoke Fitted Wardrobes in London',
   description: wardrobesService.summary,
 };
 
 export default function FittedWardrobesPage() {
-  const wardrobeProjects = projectsData.filter(
-    (project) => project.category === 'Fitted Wardrobes'
-  );
-
-  return (
-    <ServiceDetailView
-      service={wardrobesService}
-      pageCopy={fittedWardrobesPageCopy}
-      relatedProjects={wardrobeProjects}
-    />
-  );
+  return <WardrobesLandingView />;
 }

@@ -126,7 +126,7 @@ export function ContactForm({ formCopy }: ContactFormProps) {
           </p>
         </div>
 
-        <h2 className="font-serif text-3xl sm:text-4xl font-normal text-text-primary leading-tight mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold text-[#202020] leading-tight mb-4">
           {formCopy.successState.title}
         </h2>
 
@@ -153,10 +153,10 @@ export function ContactForm({ formCopy }: ContactFormProps) {
 
   return (
     <div className="bg-surface border border-border-subtle p-8 sm:p-10 lg:p-12">
-      <p className="text-xs uppercase tracking-[0.25em] text-[#B89768] font-medium mb-3">
+      <p className="text-xs uppercase tracking-[0.2em] text-[#DAA14C] font-bold mb-3">
         {formCopy.kicker}
       </p>
-      <h2 className="font-serif text-3xl sm:text-4xl font-normal text-text-primary leading-tight mb-3">
+      <h2 className="text-3xl sm:text-4xl font-bold text-[#202020] leading-tight mb-3">
         {formCopy.title}
       </h2>
       <p className="text-sm sm:text-base text-text-muted leading-relaxed mb-8">

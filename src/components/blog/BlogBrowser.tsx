@@ -40,10 +40,10 @@ export function BlogBrowser({ posts, copy }: BlogBrowserProps) {
           role="tab"
           aria-selected={activeCategory === 'ALL'}
           onClick={() => setActiveCategory('ALL')}
-          className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+          className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
             activeCategory === 'ALL'
-              ? 'bg-text-primary text-surface border border-text-primary'
-              : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+              ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+              : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
           }`}
         >
           {copy.allFilterLabel} ({posts.length})
@@ -59,10 +59,10 @@ export function BlogBrowser({ posts, copy }: BlogBrowserProps) {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveCategory(category)}
-              className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+              className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
                 isActive
-                  ? 'bg-text-primary text-surface border border-text-primary'
-                  : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+                  ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+                  : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
               }`}
             >
               {category} ({count})
@@ -82,9 +82,9 @@ export function BlogBrowser({ posts, copy }: BlogBrowserProps) {
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="group flex flex-col bg-surface border border-border-subtle transition-colors duration-300 hover:border-[#B89768]/75"
+              className="group flex flex-col bg-white border border-[#E8E8E8] transition-colors duration-300 hover:border-[#DAA14C]"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-text-primary">
+              <div className="relative aspect-[850/540] w-full overflow-hidden bg-[#23262D]">
                 <Image
                   src={post.coverImageUrl}
                   alt={post.coverImageAlt}
@@ -94,11 +94,10 @@ export function BlogBrowser({ posts, copy }: BlogBrowserProps) {
                 />
               </div>
 
-              <div className="flex-1 flex flex-col justify-between p-7 sm:p-9">
+              <div className="flex-1 flex flex-col justify-between p-7 sm:p-8">
                 <div>
-                  {/* Clean Unboxed Typographic Metadata */}
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted mb-3">
-                    <span className="uppercase tracking-[0.16em] text-accent-gold-hover font-medium">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#535353] mb-3">
+                    <span className="uppercase tracking-[0.14em] text-[#DAA14C] font-bold">
                       {post.category}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -107,7 +106,7 @@ export function BlogBrowser({ posts, copy }: BlogBrowserProps) {
                     <span className="tabular-nums">{post.readTime}</span>
                   </div>
 
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text-primary leading-snug group-hover:text-accent-gold-hover transition-colors mb-3">
+                  <h2 className="text-2xl sm:text-[26px] font-bold text-[#202020] leading-snug group-hover:text-[#DAA14C] transition-colors mb-3">
                     {post.title}
                   </h2>
 

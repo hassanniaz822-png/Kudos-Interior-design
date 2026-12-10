@@ -2,59 +2,74 @@ import type { ContactPageCopy, SiteSettings } from '@/types/content';
 import { MEDIA_ASSETS } from '@/data/media';
 
 export const siteSettings: SiteSettings = {
+  announcementBanner: {
+    text: '>>> SUMMER SALE IS NOW ON <<<',
+    href: '/contact/book-appointment',
+  },
   brandName: 'Kudos Interior Designs',
   logoWordmark: 'kudos',
   logoSubtitle: 'INTERIOR DESIGNS',
+  logoImageUrl:
+    'https://kudosinteriordesigns.co.uk/wp-content/uploads/2022/06/Kudos-Logo-w-Copy-e1707910753685.png',
   brandLogo: {
     ariaLabel: 'Kudos Interior Designs — Home',
+    alt: 'Kudos Interior Designs Kitchens Harrow',
     showBirdMotif: true,
   },
   shortName: 'Kudos',
-  tagline: 'Architectural Kitchens, Bespoke Joinery & Curated Flooring',
+  tagline: 'German Kitchens, Fitted Wardrobes, Floorings Kudos Interior Designs Harrow',
   description:
-    'Independent British design studio crafting bespoke kitchens, architectural fitted wardrobes, and European timber and stone flooring across London and the Home Counties.',
+    'German Kitchens, Quality Fitted Wardrobes & Flooring Solutions. Visit Kudos Interior Designs showroom at 59 Station Road, North Harrow, HA2 7SR.',
   phone: '020 4584 2414',
+  whatsapp: '07392 790153',
   email: 'info@kudosinteriordesigns.co.uk',
   showroomAddress: {
-    line1: '48 Walton Street',
-    line2: 'Design Quarter',
-    city: 'London',
+    line1: '59 Station Road',
+    line2: 'North Harrow',
+    city: 'Harrow',
     county: 'Greater London',
-    postcode: 'SW3 1RB',
+    postcode: 'HA2 7SR',
     country: 'United Kingdom',
-    fullAddress: '48 Walton Street, Chelsea, London SW3 1RB',
+    fullAddress: '59 Station Road, North Harrow, HA2 7SR',
   },
+  googleMapsEmbedUrl:
+    'https://maps.google.com/maps?q=Kudos%20Interior%20Designs%2059%20Station%20Road%2C%20North%20Harrow%2C%20HA2%207SR&t=m&z=15&output=embed&iwloc=near',
   openingHours: [
-    { days: 'Monday – Friday', hours: '09:30 – 18:00' },
-    { days: 'Saturday', hours: '10:00 – 17:00' },
-    { days: 'Sunday', hours: 'By Private Appointment' },
+    { days: 'Showroom Visits', hours: 'By Appointment' },
+    { days: 'Telephone', hours: '020 4584 2414' },
+    { days: 'WhatsApp', hours: '07392 790153' },
   ],
   socialLinks: [
     {
       platform: 'Facebook',
-      label: 'Follow Kudos on Facebook',
-      href: 'https://facebook.com',
-    },
-    {
-      platform: 'Instagram',
-      label: 'Follow Kudos on Instagram',
-      href: 'https://instagram.com',
+      label: 'Facebook',
+      href: 'https://www.facebook.com/kudosinteriordesigns/',
     },
     {
       platform: 'Pinterest',
-      label: 'Explore Kudos on Pinterest',
-      href: 'https://pinterest.com',
+      label: 'Pinterest',
+      href: 'https://www.pinterest.co.uk/kudosinteriordesigns/',
     },
     {
-      platform: 'LinkedIn',
-      label: 'Connect with Kudos on LinkedIn',
-      href: 'https://linkedin.com',
+      platform: 'YouTube',
+      label: 'YouTube',
+      href: 'https://www.youtube.com/channel/UC7ToO7Y8xYNmUGOuOXD2Crg',
+    },
+    {
+      platform: 'Instagram',
+      label: 'Instagram',
+      href: 'https://www.instagram.com/kudosinteriordesigns/',
+    },
+    {
+      platform: 'Houzz',
+      label: 'Houzz',
+      href: 'https://www.houzz.co.uk/professionals/interior-designers/the-kitchen-shoppe-pfvwgb-pf~757562573',
     },
   ],
   navigation: [
     {
       id: 'nav-kitchens',
-      label: 'KITCHENS',
+      label: 'Kitchens',
       href: '/kitchens',
       children: [
         {
@@ -89,7 +104,7 @@ export const siteSettings: SiteSettings = {
         },
         {
           id: 'sub-contract-kitchen',
-          label: 'Contract Kitchen',
+          label: 'Contract kitchen',
           href: '/kitchens/contract-kitchen',
         },
         {
@@ -101,7 +116,7 @@ export const siteSettings: SiteSettings = {
     },
     {
       id: 'nav-fitted-wardrobes',
-      label: 'FITTED WARDROBES',
+      label: 'Fitted Wardrobes',
       href: '/fitted-wardrobes',
       children: [
         {
@@ -136,20 +151,20 @@ export const siteSettings: SiteSettings = {
         },
         {
           id: 'sub-walk-in-wardrobes',
-          label: 'Walk In Wardrobes',
+          label: 'Walk in Wardrobes',
           href: '/fitted-wardrobes/walk-in-wardrobes',
         },
       ],
     },
     {
       id: 'nav-inspirations',
-      label: 'INSPIRATIONS',
+      label: 'Inspirations',
       href: '/inspirations',
       children: [
         {
           id: 'sub-inspirations',
           label: 'Inspirations',
-          href: '/inspirations/inspirations',
+          href: '/blog',
         },
         {
           id: 'sub-projects',
@@ -182,7 +197,7 @@ export const siteSettings: SiteSettings = {
     },
     {
       id: 'nav-contact',
-      label: 'CONTACT US',
+      label: 'Contact us',
       href: '/contact',
       children: [
         {
@@ -204,90 +219,88 @@ export const siteSettings: SiteSettings = {
     },
   ],
   headerCta: {
-    label: 'BOOK APPOINTMENT',
+    label: 'Book appointment',
     href: '/contact/book-appointment',
   },
+  mobileStickyActions: [
+    {
+      id: 'book',
+      label: 'Book',
+      href: '/contact/book-appointment',
+    },
+    {
+      id: 'email',
+      label: 'Email',
+      href: 'mailto:info@kudosinteriordesigns.co.uk',
+    },
+    {
+      id: 'whatsapp',
+      label: 'Whatsapp',
+      href: 'https://wa.me/+447392790153',
+      isExternal: true,
+    },
+  ],
   utilityBarLabels: {
     emailPrefix: 'Email:',
     phonePrefix: 'Call us:',
   },
-  utilityBarNote: 'Private Showroom Consultations · London & Home Counties',
-  footerNote:
-    'Private showroom consultations available across London, Surrey, and the Home Counties.',
+  utilityBarNote: '59 Station Road, North Harrow, HA2 7SR',
+  footerNote: '59 Station Road, North Harrow, HA2 7SR',
   footer: {
-    brandSummary:
-      'Independent British design studio crafting bespoke German and English kitchens, tailored fitted wardrobes, and European engineered wood flooring across London and the Home Counties.',
+    brandSummary: 'German Kitchens, Quality Fitted Wardrobes & Flooring Solutions.',
     linkColumns: [
       {
         id: 'col-german-kitchens',
-        title: 'GERMAN KITCHENS',
+        title: 'German Kitchens',
         links: [
-          { label: 'Kitchen Ranges', href: '/kitchen-collections' },
-          { label: 'Customer Stories', href: '/kitchens/customer-stories' },
+          { label: 'Kitchens', href: '/kitchens' },
+          { label: 'Kitchens videos', href: '/inspirations/kitchens-videos' },
           { label: 'Kitchen Pricing', href: '/kitchens/kitchen-pricing' },
-          { label: 'Utility Rooms', href: '/kitchens/utility-rooms' },
-          { label: 'Spice Kitchen', href: '/kitchens/spice-kitchen' },
           { label: 'Quartz Worktop', href: '/kitchens/quartz-worktop' },
-          { label: 'Contract Kitchen', href: '/kitchens/contract-kitchen' },
+          { label: 'Contract kitchen', href: '/kitchens/contract-kitchen' },
+          { label: 'Testimonials', href: '/testimonials' },
         ],
       },
       {
         id: 'col-fitted-wardrobes',
-        title: 'FITTED WARDROBES',
+        title: 'Fitted Wardrobes',
         links: [
-          { label: 'Bespoke Fitted Wardrobes', href: '/fitted-wardrobes' },
-          {
-            label: 'Living Rooms Storage',
-            href: '/fitted-wardrobes/living-rooms-storage',
-          },
-          { label: 'Media Walls', href: '/fitted-wardrobes/media-walls' },
-          { label: 'Awkward Spaces', href: '/fitted-wardrobes/awkward-spaces' },
-          {
-            label: 'Loft Storage Solutions',
-            href: '/fitted-wardrobes/loft-storage-solutions',
-          },
-          {
-            label: 'Sliding Door Wardrobes',
-            href: '/fitted-wardrobes/sliding-door-wardrobes',
-          },
-          {
-            label: 'Walk In Wardrobes',
-            href: '/fitted-wardrobes/walk-in-wardrobes',
-          },
+          { label: 'Sliding Wardrobes', href: '/fitted-wardrobes/sliding-door-wardrobes' },
+          { label: 'Book Appointment', href: '/contact/book-a-wardrobe-home-measure' },
+          { label: 'Walk in Wardrobes', href: '/fitted-wardrobes/walk-in-wardrobes' },
+          { label: 'Loft Storage Solutions', href: '/fitted-wardrobes/loft-storage-solutions' },
         ],
       },
       {
         id: 'col-quick-links',
-        title: 'QUICK LINKS',
+        title: 'Quick Links',
         links: [
-          { label: 'About Us', href: '/about' },
           { label: 'Projects', href: '/projects' },
+          { label: 'Harrow Kitchens', href: '/contact/visit-showroom' },
           { label: 'Flooring', href: '/flooring' },
-          { label: 'Testimonials', href: '/testimonials' },
+          { label: 'Flooring Shop', href: '/inspirations/floorings/shop' },
           { label: 'Blog', href: '/blog' },
-          { label: 'Book Appointment', href: '/contact/book-appointment' },
-          { label: 'Visit Showroom', href: '/contact/visit-showroom' },
+          { label: 'About Us', href: '/about' },
         ],
       },
     ],
     newsletter: {
-      heading: 'PLANNING HOME RENOVATION?',
-      description:
-        'Subscribe for curated seasonal kitchen lookbooks, architectural storage ideas, and private showroom invitations.',
-      emailPlaceholder: 'Enter your email address',
+      heading: 'Planning home renovation?',
+      description: 'Subscribe to receive inspiration, ideas, and offers in your inbox.',
+      emailPlaceholder: 'Your email address',
       emailAriaLabel: 'Email address for home renovation updates',
-      submitLabel: 'SUBSCRIBE',
+      submitLabel: 'Subscribe',
       validationEmptyMessage: 'Please enter your email address.',
       validationInvalidMessage: 'Please enter a valid email address.',
       confirmationTitle: 'Thank you for subscribing',
       confirmationMessage:
-        'Your email has been registered for our upcoming kitchen, fitted wardrobe, and design lookbooks.',
+        'Your email has been registered for inspiration, ideas, and offers from Kudos Interior Designs.',
       resetLabel: 'Register another address',
-      privacyNote: 'Curated studio updates only. Unsubscribe at any time.',
+      privacyNote: '59 Station Road, North Harrow, HA2 7SR',
     },
     legalLinks: [
       { label: 'Privacy Policy', href: '/contact#privacy' },
-      { label: 'Terms of Engagement', href: '/contact#terms' },
+      { label: 'Contact Us', href: '/contact' },
     ],
     copyrightEntity: 'Kudos Interior Designs Ltd. All rights reserved.',
     backToTopLabel: 'Back to Top',
@@ -295,96 +308,94 @@ export const siteSettings: SiteSettings = {
   floatingChat: {
     badgeLabel: 'Need Help? Chat with us',
     ariaLabel: 'Need Help? Chat with Kudos Interior Designs on WhatsApp',
-    whatsappUrl:
-      'https://wa.me/442045842414?text=Hello%20Kudos%20Interior%20Designs%2C%20I%20would%20like%20to%20enquire%20about%20a%20design%20consultation.',
-    phoneNumber: '020 4584 2414',
+    whatsappUrl: 'https://wa.me/+447392790153',
+    phoneNumber: '07392 790153',
   },
-  copyright: '© 2026 Kudos Interior Designs Ltd. All rights reserved.',
+  copyright: '© Copyright 2026 | Kudos Interior Designs Ltd. All rights reserved.',
 };
 
 export const contactPageCopy: ContactPageCopy = {
   breadcrumbs: [
     { label: 'Home', href: '/' },
-    { label: 'Contact Us' },
+    { label: 'Contact us' },
   ],
-  kicker: 'Private Appointments & Enquiries',
-  title: 'Arrange Your Design Consultation',
+  kicker: 'OUR CONTACT',
+  title: "Let's Discuss Your Project",
   subtitle:
-    'Visit our Walton Street studio or share your architectural plans to schedule an initial consultation with a senior designer.',
-  heroImageUrl: MEDIA_ASSETS.showroom.studioSampleTable.url,
-  heroImageAlt: MEDIA_ASSETS.showroom.studioSampleTable.alt,
+    'We value your input, questions, and feedback. Visit our kitchen showroom in North Harrow to explore our designs and speak with our experts in person.',
+  heroImageUrl: MEDIA_ASSETS.showroom.harrowShowroomMain.url,
+  heroImageAlt: MEDIA_ASSETS.showroom.harrowShowroomMain.alt,
   formSection: {
-    kicker: 'Project Enquiry',
-    title: 'Tell Us About Your Residence',
+    kicker: 'OUR CONTACT',
+    title: 'We would love to hear from you.',
     description:
-      'Share your preferred service, location, and rough renovation timeline. One of our senior designers will reply within one working day.',
+      'Whether you have inquiries about our German kitchens in London, bespoke fitted wardrobes, or flooring, share your project details below.',
     fields: {
       name: {
         label: 'Full Name',
-        placeholder: 'e.g. Charlotte Harrington',
+        placeholder: 'Enter your full name',
       },
       email: {
-        label: 'Email Address',
+        label: 'Email',
         placeholder: 'name@example.co.uk',
       },
       phone: {
-        label: 'Telephone (Optional)',
+        label: 'Phone Number',
         placeholder: '020 4584 2414',
       },
       postcode: {
-        label: 'Property Location / Postcode',
-        placeholder: 'e.g. Chelsea, SW3',
+        label: 'Postcode',
+        placeholder: 'e.g. HA2 7SR',
       },
       service: {
-        label: 'Area of Interest',
-        placeholder: 'Select a service discipline',
+        label: 'Tell us about the project',
+        placeholder: 'Select a service',
       },
       message: {
-        label: 'Project Notes & Timeline',
-        placeholder:
-          'Briefly describe your space, architectural plans, or preferred showroom visit dates...',
+        label: 'Describe your project',
+        placeholder: 'Share your project details, room requirements, or preferred appointment dates...',
       },
     },
     serviceOptions: [
-      'Bespoke Kitchens',
-      'Kitchen Collections & Ranges',
-      'Fitted Wardrobes & Dressing Rooms',
-      'Architectural Timber & Stone Flooring',
-      'Whole-Home Joinery & Flooring',
+      'German Kitchens',
+      'Fitted Wardrobes',
+      'Walk-in / Sliding Wardrobes',
+      'Loft Storage / Awkward Spaces',
+      'Flooring',
+      'Contract Kitchen',
     ],
-    submitLabel: 'Request Private Consultation',
-    submittingLabel: 'Sending Enquiry...',
+    submitLabel: 'Submit',
+    submittingLabel: 'Sending...',
     validationMessages: {
-      nameRequired: 'Please enter your full name.',
-      emailRequired: 'Please provide an email address so we can respond.',
+      nameRequired: 'This is a required field.',
+      emailRequired: 'This is a required field.',
       emailInvalid: 'Please enter a valid email address.',
-      serviceRequired: 'Please select a primary service discipline.',
-      messageRequired: 'Please share a brief note about your project or enquiry.',
+      serviceRequired: 'Please select a project type.',
+      messageRequired: 'This is a required field.',
     },
     successState: {
-      kicker: 'Enquiry Prepared',
-      title: 'Thank You — Your Consultation Request Is Ready',
+      kicker: 'Enquiry Received',
+      title: 'Thank you for contacting Kudos Interior Designs',
       description:
-        'A senior designer at our Walton Street studio typically responds within one business day to confirm appointment availability.',
+        'Our North Harrow design team has prepared your consultation request and will follow up shortly.',
       previewNotice:
-        'Frontend Preview Mode: Form validation and confirmation states are active. Enquiries will connect directly to our PostgreSQL backend in the next integration phase.',
+        'Preview Mode: Client-side validation and confirmation are active. Direct email/backend submission is not yet connected.',
       resetLabel: 'Submit Another Enquiry',
     },
   },
   sidebar: {
-    kicker: 'Chelsea Design Studio',
+    kicker: 'HARROW SHOWROOM',
     title: 'Showroom & Direct Contact',
     description:
-      'Private showroom appointments allow dedicated time with a senior designer and uninterrupted access to our stone, timber, and brass library.',
-    addressLabel: 'Showroom Address',
-    phoneLabel: 'Studio Telephone',
-    emailLabel: 'Studio Email',
-    hoursLabel: 'Opening Hours',
-    privacyTitle: 'Privacy Policy',
-    privacyText:
-      'Client floorplans, contact details, and project correspondence are held in strict confidence solely for design consultation purposes.',
-    termsTitle: 'Terms of Engagement',
-    termsText:
-      'Initial showroom consultations and preliminary floorplan reviews are complimentary. Full technical CAD surveys follow formal project commissioning.',
+      'Visit our showroom at 59 Station Road, North Harrow, HA2 7SR to experience our German kitchens, fitted wardrobes, and flooring displays in person.',
+    addressLabel: 'Showroom',
+    phoneLabel: 'Phone Number',
+    whatsappLabel: 'WhatsApp',
+    emailLabel: 'Email us',
+    hoursLabel: 'Contact Channels',
+    privacyTitle: 'Showroom Location',
+    privacyText: '59 Station Road, North Harrow, HA2 7SR',
+    termsTitle: 'Direct Enquiries',
+    termsText: 'Call us on 020 4584 2414 or WhatsApp 07392 790153.',
   },
 };

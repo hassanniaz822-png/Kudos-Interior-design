@@ -1,13 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Star } from 'lucide-react';
 import type {
   ProjectCategory,
   TestimonialItem,
   TestimonialsPageCopy,
 } from '@/types/content';
 import { TestimonialCard } from '@/components/cards/TestimonialCard';
+import { Button } from '@/components/ui/Button';
 
 interface TestimonialsBrowserProps {
   testimonials: TestimonialItem[];
@@ -30,74 +30,38 @@ export function TestimonialsBrowser({
     return Array.from(seen);
   }, [testimonials]);
 
+  const kitchenReviews = useMemo(
+    () => testimonials.filter((item) => item.category === 'Kitchens'),
+    [testimonials]
+  );
+
+  const wardrobeReviews = useMemo(
+    () => testimonials.filter((item) => item.category === 'Fitted Wardrobes'),
+    [testimonials]
+  );
+
   const filteredTestimonials = useMemo(() => {
     if (activeCategory === 'ALL') return testimonials;
     return testimonials.filter((item) => item.category === activeCategory);
   }, [testimonials, activeCategory]);
 
-  const averageRating = useMemo(() => {
-    if (testimonials.length === 0) return '0.0';
-    const total = testimonials.reduce((sum, item) => sum + item.rating, 0);
-    return (total / testimonials.length).toFixed(1);
-  }, [testimonials]);
-
   return (
     <div className="space-y-12">
-      {/* Client Satisfaction Summary Strip */}
-      <div className="bg-surface border border-border-subtle p-7 sm:p-9 grid grid-cols-1 sm:grid-cols-3 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
-        <div className="sm:pr-6">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-text-muted font-medium mb-2">
-            {copy.summaryLabels.averageRatingLabel}
-          </p>
-          <div className="flex items-center gap-3">
-            <span className="font-serif text-3xl sm:text-4xl text-text-primary tabular-nums">
-              {averageRating} / 5.0
-            </span>
-            <div className="flex items-center gap-0.5" aria-hidden="true">
-              {Array.from({ length: 5 }).map((_, index) => (
-                <Star
-                  key={index}
-                  className="w-4 h-4 fill-[#B89768] text-[#B89768]"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-5 sm:pt-0 sm:px-6">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-text-muted font-medium mb-2">
-            {copy.summaryLabels.totalReviewsLabel}
-          </p>
-          <p className="font-serif text-3xl sm:text-4xl text-text-primary tabular-nums">
-            {testimonials.length}
-          </p>
-        </div>
-
-        <div className="pt-5 sm:pt-0 sm:pl-6">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-text-muted font-medium mb-2">
-            {copy.summaryLabels.recommendationLabel}
-          </p>
-          <p className="font-serif text-3xl sm:text-4xl text-accent-gold-hover tabular-nums">
-            {copy.summaryLabels.recommendationValue}
-          </p>
-        </div>
-      </div>
-
       {/* Category Filter Tabs */}
       <div
         role="tablist"
-        aria-label="Filter client reviews by project discipline"
-        className="flex flex-wrap items-center gap-2.5 pb-8 border-b border-border-subtle"
+        aria-label="Filter client reviews by category"
+        className="flex flex-wrap items-center gap-2.5 pb-7 border-b border-[#E8E8E8]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeCategory === 'ALL'}
           onClick={() => setActiveCategory('ALL')}
-          className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+          className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeCategory === 'ALL'
-              ? 'bg-text-primary text-surface border border-text-primary'
-              : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+              ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+              : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
           }`}
         >
           {copy.allFilterLabel} ({testimonials.length})
@@ -115,10 +79,10 @@ export function TestimonialsBrowser({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveCategory(category)}
-              className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+              className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-text-primary text-surface border border-text-primary'
-                  : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+                  ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+                  : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
               }`}
             >
               {category} ({count})
@@ -127,9 +91,33 @@ export function TestimonialsBrowser({
         })}
       </div>
 
-      {/* Testimonials Grid */}
-      {filteredTestimonials.length === 0 ? (
-        <div className="bg-surface border border-border-subtle p-12 text-center text-text-muted">
+      {/* Grouped View for All Reviews matching original Kudos Testimonials page */}
+      {activeCategory === 'ALL' ? (
+        <div className="space-y-16">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#202020] mb-7 pb-3 border-b border-[#E8E8E8]">
+              {copy.kitchensHeading}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {kitchenReviews.map((testimonial) => (
+                <TestimonialCard key={testimonial.id} testimonial={testimonial} />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#202020] mb-7 pb-3 border-b border-[#E8E8E8]">
+              {copy.wardrobesHeading}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {wardrobeReviews.map((testimonial) => (
+                <TestimonialCard key={testimonial.id} testimonial={testimonial} />
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : filteredTestimonials.length === 0 ? (
+        <div className="bg-[#F8F8F8] border border-[#E8E8E8] p-12 text-center text-[#535353]">
           {copy.emptyStateMessage}
         </div>
       ) : (
@@ -139,6 +127,22 @@ export function TestimonialsBrowser({
           ))}
         </div>
       )}
+
+      {/* Bottom Craftsmanship Note from Reference Testimonials Page */}
+      <div className="bg-[#F8F8F8] border border-[#E8E8E8] p-8 sm:p-10 lg:p-12 mt-8">
+        <p className="text-[12px] uppercase tracking-[0.2em] text-[#DAA14C] font-bold mb-2">
+          {copy.bottomCtaKicker}
+        </p>
+        <h3 className="text-2xl sm:text-3xl font-bold text-[#202020] mb-4">
+          {copy.bottomCtaTitle}
+        </h3>
+        <p className="text-[15px] text-[#535353] leading-relaxed max-w-3xl mb-6">
+          {copy.bottomCtaBody}
+        </p>
+        <Button href={copy.bottomCtaHref} variant="primary" size="md">
+          {copy.bottomCtaLabel}
+        </Button>
+      </div>
     </div>
   );
 }

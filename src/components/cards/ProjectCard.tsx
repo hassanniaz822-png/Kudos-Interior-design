@@ -12,8 +12,8 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, onClick }: ProjectCardProps) {
   const cardBody = (
-    <article className="group h-full flex flex-col bg-surface border border-border-subtle transition-colors duration-300 hover:border-[#B89768]/75">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-text-primary">
+    <article className="group h-full flex flex-col bg-white border border-[#E8E8E8] transition-colors duration-300 hover:border-[#DAA14C]">
+      <div className="relative aspect-[850/520] w-full overflow-hidden bg-[#23262D]">
         <Image
           src={project.imageUrl}
           alt={project.imageAlt}
@@ -21,27 +21,23 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-80"
-        />
-        <span className="absolute top-4 left-4 bg-bg-primary/95 backdrop-blur-xs border border-border-subtle px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium text-text-primary">
+        <span className="absolute top-3.5 left-3.5 bg-[#23262D]/90 px-3 py-1 text-[10px] uppercase tracking-[0.16em] font-bold text-white">
           {project.category}
         </span>
       </div>
 
       <div className="flex-1 flex flex-col justify-between p-6 lg:p-7">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs text-accent-gold-hover tracking-wide mb-2">
+          <p className="inline-flex items-center gap-1.5 text-xs text-[#DAA14C] font-bold tracking-wide mb-2">
             <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{project.location}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">{project.year}</span>
           </p>
-          <h3 className="font-serif text-2xl font-normal text-text-primary leading-snug group-hover:text-accent-gold-hover transition-colors">
+          <h3 className="text-xl font-bold text-[#202020] leading-snug group-hover:text-[#DAA14C] transition-colors">
             {project.title}
           </h3>
-          <p className="mt-3 text-sm text-text-muted leading-relaxed line-clamp-3">
+          <p className="mt-2.5 text-sm text-[#535353] leading-relaxed line-clamp-3">
             {project.summary}
           </p>
         </div>
@@ -54,7 +50,7 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
       <button
         type="button"
         onClick={() => onClick(project)}
-        className="w-full h-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold"
+        className="w-full h-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DAA14C]"
       >
         {cardBody}
       </button>
@@ -64,7 +60,7 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
   return (
     <Link
       href={`/projects#${project.slug}`}
-      className="block w-full h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold"
+      className="block w-full h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DAA14C]"
     >
       {cardBody}
     </Link>

@@ -23,21 +23,21 @@ export function DesignProcessSection() {
               <article key={step.stepNumber} className="relative flex flex-col">
                 {/* Step Numeral & Desktop Connecting Rule */}
                 <div className="flex items-center gap-4 mb-6">
-                  <span className="inline-flex items-center justify-center w-12 h-12 border border-[#B89768]/60 bg-surface font-serif text-2xl text-[#B89768] tabular-nums shrink-0">
+                  <span className="inline-flex items-center justify-center w-12 h-12 border border-[#DAA14C]/60 bg-white text-xl font-bold text-[#DAA14C] tabular-nums shrink-0">
                     {step.stepNumber}
                   </span>
                   {!isLast && (
                     <span
                       aria-hidden="true"
-                      className="hidden lg:block h-[1px] flex-1 bg-border-subtle"
+                      className="hidden lg:block h-[1px] flex-1 bg-[#E8E8E8]"
                     />
                   )}
                 </div>
 
-                <p className="text-[11px] uppercase tracking-[0.2em] text-accent-gold-hover font-medium mb-2 tabular-nums">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-[#DAA14C] font-bold mb-2 tabular-nums">
                   {step.duration}
                 </p>
-                <h3 className="font-serif text-2xl font-normal text-text-primary leading-snug mb-3">
+                <h3 className="text-xl font-bold text-[#202020] leading-snug mb-3">
                   {step.title}
                 </h3>
                 <p className="text-sm text-text-muted leading-relaxed">

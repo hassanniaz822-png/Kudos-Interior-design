@@ -105,7 +105,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 key={index}
                 className={
                   index === 0
-                    ? 'font-serif text-xl sm:text-2xl text-text-primary leading-relaxed'
+                    ? 'text-lg sm:text-xl font-medium text-[#202020] leading-relaxed'
                     : undefined
                 }
               >
@@ -133,9 +133,9 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 <Link
                   key={related.id}
                   href={`/blog/${related.slug}`}
-                  className="group grid grid-cols-1 sm:grid-cols-12 bg-surface border border-border-subtle transition-colors duration-300 hover:border-[#B89768]/75"
+                  className="group grid grid-cols-1 sm:grid-cols-12 bg-white border border-[#E8E8E8] transition-colors duration-300 hover:border-[#DAA14C]"
                 >
-                  <div className="relative sm:col-span-5 aspect-[4/3] sm:aspect-auto min-h-[200px] overflow-hidden bg-text-primary">
+                  <div className="relative sm:col-span-5 aspect-[4/3] sm:aspect-auto min-h-[200px] overflow-hidden bg-[#23262D]">
                     <Image
                       src={related.coverImageUrl}
                       alt={related.coverImageAlt}
@@ -146,14 +146,14 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                   </div>
                   <div className="sm:col-span-7 p-6 lg:p-7 flex flex-col justify-between">
                     <div>
-                      <p className="text-xs text-text-muted mb-2">
-                        <span className="text-accent-gold-hover uppercase tracking-[0.14em] font-medium">
+                      <p className="text-xs text-[#535353] mb-2">
+                        <span className="text-[#DAA14C] uppercase tracking-[0.14em] font-bold">
                           {related.category}
                         </span>
                         <span aria-hidden="true"> · </span>
                         <span className="tabular-nums">{related.readTime}</span>
                       </p>
-                      <h3 className="font-serif text-2xl font-normal text-text-primary leading-snug group-hover:text-accent-gold-hover transition-colors">
+                      <h3 className="text-xl font-bold text-[#202020] leading-snug group-hover:text-[#DAA14C] transition-colors">
                         {related.title}
                       </h3>
                     </div>

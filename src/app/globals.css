@@ -1,29 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Warm Minimalist Luxury Palette */
-  --bg-primary: #FAF9F6;       /* Warm Alabaster */
-  --bg-secondary: #F3EFEA;     /* Soft Stone */
-  --surface: #FFFFFF;          /* Surface / Card */
-  --text-primary: #1C1B1A;     /* Deep Charcoal */
-  --text-muted: #5C5A57;       /* Warm Slate Muted */
-  --accent-gold: #B89768;      /* Accent Gold / Brass */
-  --accent-gold-hover: #9E7E52;/* Brass Hover */
-  --border-subtle: #E5E0D8;    /* Hairline Stone Border */
+  /* Kudos Interior Designs (Kitchor) Exact Reference Tokens */
+  --bg-primary: #FFFFFF;          /* Inner light pages background */
+  --bg-secondary: #F8F8F8;        /* Soft light surface */
+  --bg-dark: #23262D;             /* Homepage & Wardrobes obsidian slate */
+  --surface-dark: #30373E;        /* Dark slate elevated card surface */
+  --icon-dark: #32343B;           /* Dark icon container fill */
+  --surface: #FFFFFF;             /* Light card surface */
+  --text-primary: #202020;        /* Dark charcoal headings on light pages */
+  --text-muted: #535353;          /* Body grey on light pages */
+  --text-light-muted: #9B9B9B;    /* Muted grey on dark backgrounds */
+  --accent-gold: #DAA14C;         /* Primary Kudos Gold */
+  --accent-gold-hover: #E7B161;   /* Gold Hover */
+  --border-subtle: #E8E8E8;       /* Hairline light border */
+  --border-dark: rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
   --color-bg-primary: var(--bg-primary);
   --color-bg-secondary: var(--bg-secondary);
+  --color-bg-dark: var(--bg-dark);
+  --color-surface-dark: var(--surface-dark);
+  --color-icon-dark: var(--icon-dark);
   --color-surface: var(--surface);
   --color-text-primary: var(--text-primary);
   --color-text-muted: var(--text-muted);
+  --color-text-light-muted: var(--text-light-muted);
   --color-accent-gold: var(--accent-gold);
   --color-accent-gold-hover: var(--accent-gold-hover);
   --color-border-subtle: var(--border-subtle);
 
-  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: var(--font-serif), "Fraunces", Georgia, serif;
   --font-logo: var(--font-poppins), "Poppins", system-ui, sans-serif;
   --font-subtitle: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
 }
@@ -31,8 +40,9 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-primary);
+    background-color: var(--bg-dark);
     color: var(--text-primary);
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -45,7 +55,8 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    line-height: 1.6;
+    line-height: 1.65;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -54,9 +65,9 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-serif);
-    text-wrap: balance;
-    letter-spacing: -0.015em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 
   *:focus-visible {
@@ -68,7 +79,7 @@
 @keyframes heroFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;

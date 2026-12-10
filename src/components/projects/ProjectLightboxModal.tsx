@@ -120,7 +120,7 @@ export function ProjectLightboxModal({
                     aria-label={`View gallery image ${index + 1}`}
                     className={`relative w-12 h-8 overflow-hidden border transition-opacity cursor-pointer ${
                       index === activeGalleryIndex
-                        ? 'border-[#B89768] opacity-100'
+                        ? 'border-[#DAA14C] opacity-100'
                         : 'border-white/30 opacity-60 hover:opacity-90'
                     }`}
                   >
@@ -164,14 +164,14 @@ export function ProjectLightboxModal({
           <div>
             {/* Top Bar: Category Eyebrow & Close Button */}
             <div className="flex items-center justify-between gap-4 mb-5">
-              <p className="text-xs uppercase tracking-[0.22em] text-[#B89768] font-medium">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#DAA14C] font-bold">
                 {project.category}
               </p>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={copy.modalLabels.closeLabel}
-                className="inline-flex items-center justify-center w-10 h-10 border border-border-subtle text-text-primary hover:border-text-primary transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center w-10 h-10 border border-[#E8E8E8] text-[#202020] hover:border-[#DAA14C] transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -179,7 +179,7 @@ export function ProjectLightboxModal({
 
             <h2
               id="lightbox-project-title"
-              className="font-serif text-2xl sm:text-3xl font-normal text-text-primary leading-snug mb-3"
+              className="text-2xl sm:text-3xl font-bold text-[#202020] leading-snug mb-3"
             >
               {project.title}
             </h2>

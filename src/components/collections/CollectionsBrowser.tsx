@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import type {
   CollectionsPageCopy,
   KitchenRange,
@@ -16,20 +18,30 @@ interface CollectionsBrowserProps {
 
 type ActiveFilter = 'ALL' | KitchenStyleFilter;
 
+const STYLE_ORDER: KitchenStyleFilter[] = [
+  'Handle less',
+  'Modern',
+  'Shaker Style',
+  'Traditional',
+  'Spice Kitchen',
+];
+
 export function CollectionsBrowser({ ranges, copy }: CollectionsBrowserProps) {
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>('ALL');
 
   const availableStyles = useMemo(() => {
-    const seen = new Set<KitchenStyleFilter>();
+    const present = new Set<KitchenStyleFilter>();
     for (const range of ranges) {
-      seen.add(range.style);
+      for (const cat of range.categories) {
+        present.add(cat);
+      }
     }
-    return Array.from(seen);
+    return STYLE_ORDER.filter((style) => present.has(style));
   }, [ranges]);
 
   const filteredRanges = useMemo(() => {
     if (activeFilter === 'ALL') return ranges;
-    return ranges.filter((range) => range.style === activeFilter);
+    return ranges.filter((range) => range.categories.includes(activeFilter));
   }, [ranges, activeFilter]);
 
   return (
@@ -37,18 +49,18 @@ export function CollectionsBrowser({ ranges, copy }: CollectionsBrowserProps) {
       {/* Interactive Filter Tabs */}
       <div
         role="tablist"
-        aria-label="Filter kitchen collections by architectural style"
-        className="flex flex-wrap items-center gap-2.5 pb-10 mb-12 border-b border-border-subtle"
+        aria-label="Filter kitchens by style"
+        className="flex flex-wrap items-center gap-2.5 pb-8 mb-10 border-b border-[#E8E8E8]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeFilter === 'ALL'}
           onClick={() => setActiveFilter('ALL')}
-          className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+          className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeFilter === 'ALL'
-              ? 'bg-text-primary text-surface border border-text-primary'
-              : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+              ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+              : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
           }`}
         >
           {copy.allFilterLabel} ({ranges.length})
@@ -56,7 +68,7 @@ export function CollectionsBrowser({ ranges, copy }: CollectionsBrowserProps) {
 
         {availableStyles.map((style) => {
           const isActive = activeFilter === style;
-          const count = ranges.filter((r) => r.style === style).length;
+          const count = ranges.filter((r) => r.categories.includes(style)).length;
           return (
             <button
               key={style}
@@ -64,10 +76,10 @@ export function CollectionsBrowser({ ranges, copy }: CollectionsBrowserProps) {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveFilter(style)}
-              className={`px-5 py-2.5 text-xs uppercase tracking-[0.16em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-text-primary text-surface border border-text-primary'
-                  : 'bg-surface text-text-muted border border-border-subtle hover:border-text-primary hover:text-text-primary'
+                  ? 'bg-[#DAA14C] text-white border border-[#DAA14C]'
+                  : 'bg-white text-[#535353] border border-[#E8E8E8] hover:border-[#DAA14C] hover:text-[#202020]'
               }`}
             >
               {copy.styleLabels[style]} ({count})
@@ -76,126 +88,62 @@ export function CollectionsBrowser({ ranges, copy }: CollectionsBrowserProps) {
         })}
       </div>
 
-      {/* Filtered Collections Showcase Grid */}
+      {/* Kitchen Ranges Grid */}
       {filteredRanges.length === 0 ? (
-        <div className="bg-surface border border-border-subtle p-12 text-center text-text-muted">
+        <div className="bg-[#F8F8F8] border border-[#E8E8E8] p-12 text-center text-[#535353]">
           {copy.emptyStateMessage}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {filteredRanges.map((range) => (
             <article
               key={range.id}
               id={range.slug}
-              className="scroll-mt-28 flex flex-col bg-surface border border-border-subtle"
+              className="scroll-mt-28 group flex flex-col bg-white border border-[#E8E8E8] hover:border-[#DAA14C] transition-colors"
             >
-              {/* Range Photography */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-text-primary">
+              <div className="relative aspect-[850/520] w-full overflow-hidden bg-[#23262D]">
                 <Image
                   src={range.imageUrl}
                   alt={range.imageAlt}
                   fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <span className="absolute top-4 left-4 bg-bg-primary/95 border border-border-subtle px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-medium text-text-primary">
-                  {copy.styleLabels[range.style]}
-                </span>
+                {range.location && (
+                  <span className="absolute top-3.5 left-3.5 bg-[#23262D]/90 text-white px-3 py-1 text-[10px] uppercase tracking-[0.16em] font-bold">
+                    {range.location}
+                  </span>
+                )}
               </div>
 
-              {/* Range Details & Specifications */}
-              <div className="flex-1 flex flex-col justify-between p-7 sm:p-9">
+              <div className="flex-1 flex flex-col justify-between p-6 lg:p-7">
                 <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
-                    <h2 className="font-serif text-3xl font-normal text-text-primary">
-                      {range.name}
-                    </h2>
-                    <span className="text-xs font-medium tracking-wide text-text-muted tabular-nums">
-                      {range.startingGuidePrice}
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-accent-gold-hover font-medium mb-4">
-                    {range.tagline}
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#DAA14C] font-bold mb-2">
+                    {range.categories.join(' · ')}
                   </p>
-
-                  <p className="text-sm sm:text-base text-text-muted leading-relaxed mb-7">
+                  <h2 className="text-xl font-bold text-[#202020] leading-snug mb-3">
+                    {range.name}
+                  </h2>
+                  <p className="text-sm text-[#535353] leading-relaxed mb-6">
                     {range.description}
                   </p>
-
-                  {/* Specifications Matrix */}
-                  <div className="space-y-5 pt-6 border-t border-border-subtle text-sm">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium mb-1">
-                        {copy.doorProfileLabel}
-                      </p>
-                      <p className="text-text-primary">{range.doorProfile}</p>
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium mb-2.5">
-                        {copy.finishesLabel}
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        {range.availableFinishes.map((finish) => (
-                          <div
-                            key={finish.name}
-                            className="flex items-center gap-2.5 bg-bg-primary border border-border-subtle px-3 py-2"
-                          >
-                            <span
-                              className="w-4 h-4 border border-border-subtle shrink-0"
-                              style={{ backgroundColor: finish.hexPreview }}
-                              aria-hidden="true"
-                            />
-                            <div className="min-w-0">
-                              <p className="text-xs font-medium text-text-primary truncate">
-                                {finish.name}
-                              </p>
-                              <p className="text-[10px] text-text-muted truncate">
-                                {finish.tone}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                      <div>
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium mb-1">
-                          {copy.hardwareLabel}
-                        </p>
-                        <ul className="space-y-1 text-xs text-text-primary">
-                          {range.hardwareOptions.map((option) => (
-                            <li key={option}>{option}</li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div>
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium mb-1">
-                          {copy.worktopsLabel}
-                        </p>
-                        <ul className="space-y-1 text-xs text-text-primary">
-                          {range.worktopPairings.map((worktop) => (
-                            <li key={worktop}>{worktop}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
-                {/* Enquire Action */}
-                <div className="mt-8 pt-6 border-t border-border-subtle">
+                <div className="pt-4 border-t border-[#E8E8E8] flex items-center justify-between gap-3">
                   <Button
                     href={`${copy.enquireCtaHref}?range=${encodeURIComponent(range.name)}`}
                     variant="primary"
-                    size="md"
-                    className="w-full sm:w-auto"
+                    size="sm"
                   >
                     {copy.enquireCtaLabel}
                   </Button>
+                  <Link
+                    href={copy.pricingHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#202020] hover:text-[#DAA14C] transition-colors"
+                  >
+                    <span>{copy.pricingLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
             </article>

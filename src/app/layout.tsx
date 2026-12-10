@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 import {
-  Cormorant_Garamond,
+  Fraunces,
   Montserrat,
   Plus_Jakarta_Sans,
   Poppins,
 } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { MobileStickyBar } from '@/components/layout/MobileStickyBar';
 import { FloatingChatWidget } from '@/components/shared/FloatingChatWidget';
 import { siteSettings } from '@/data/siteSettings';
 import './globals.css';
 
-const cormorantGaramond = Cormorant_Garamond({
+const fraunces = Fraunces({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-serif',
@@ -20,7 +21,7 @@ const cormorantGaramond = Cormorant_Garamond({
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
   display: 'swap',
 });
@@ -41,12 +42,12 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: siteSettings.brandName,
+    default: 'German Kitchens, Fitted Wardrobes, Floorings | Kudos Interior Designs Harrow',
     template: `%s | ${siteSettings.brandName}`,
   },
   description: siteSettings.description,
   openGraph: {
-    title: siteSettings.brandName,
+    title: 'German Kitchens, Fitted Wardrobes, Floorings | Kudos Interior Designs Harrow',
     description: siteSettings.description,
     type: 'website',
   },
@@ -60,13 +61,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${montserrat.variable} ${poppins.variable}`}
+      className={`${fraunces.variable} ${plusJakartaSans.variable} ${montserrat.variable} ${poppins.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-bg-primary text-text-primary font-sans antialiased">
+      <body className="min-h-screen flex flex-col bg-bg-primary text-text-primary font-sans antialiased pb-14 lg:pb-0">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
         <FloatingChatWidget />
+        <MobileStickyBar />
       </body>
     </html>
   );
