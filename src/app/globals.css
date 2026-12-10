@@ -24,6 +24,8 @@
 
   --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-logo: var(--font-poppins), "Poppins", system-ui, sans-serif;
+  --font-subtitle: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
 }
 
 @layer base {
