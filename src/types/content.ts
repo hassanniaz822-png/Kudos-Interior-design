@@ -81,10 +81,6 @@ export interface MobileStickyAction {
 }
 
 export interface SiteSettings {
-  announcementBanner: {
-    text: string;
-    href: string;
-  };
   brandName: string;
   logoWordmark: string;
   logoSubtitle: string;

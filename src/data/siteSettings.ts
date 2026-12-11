@@ -2,10 +2,6 @@ import type { ContactPageCopy, SiteSettings } from '@/types/content';
 import { MEDIA_ASSETS } from '@/data/media';
 
 export const siteSettings: SiteSettings = {
-  announcementBanner: {
-    text: '>>> SUMMER SALE IS NOW ON <<<',
-    href: '/contact/book-appointment',
-  },
   brandName: 'Kudos Interior Designs',
   logoWordmark: 'kudos',
   logoSubtitle: 'INTERIOR DESIGNS',

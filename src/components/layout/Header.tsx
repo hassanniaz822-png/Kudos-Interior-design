@@ -200,18 +200,6 @@ export function Header() {
             : 'sticky top-0 z-50'
         }
       >
-        {/* Top Announcement Strip matching >>> SUMMER SALE IS NOW ON <<< */}
-        <div className="bg-[#1B1D22] text-white border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-4 py-1.5 text-center">
-            <Link
-              href={siteSettings.announcementBanner.href}
-              className="text-[12px] sm:text-[13px] font-bold tracking-[0.06em] text-white hover:text-accent-gold transition-colors"
-            >
-              {siteSettings.announcementBanner.text}
-            </Link>
-          </div>
-        </div>
-
         {/* Tier 1: Top Utility Bar (Desktop) */}
         <div
           className={`hidden lg:block border-b border-white/10 transition-colors duration-300 ${
