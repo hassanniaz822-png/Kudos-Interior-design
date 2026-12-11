@@ -22,27 +22,27 @@ export const MEDIA_ASSETS = {
   hero: {
     slide1HeartOfHome: {
       url: 'https://kudosinteriordesigns.co.uk/wp-content/uploads/2025/09/image-1.jpeg',
-      alt: 'More Than a Kitchen. The Heart of Your Home — Bespoke German Kitchen by Kudos Interior Designs',
+      alt: 'Green bespoke German kitchen island with pendant lights and wooden stools by Kudos Interior Designs',
     },
     slide2Wardrobe30Off: {
       url: 'https://kudosinteriordesigns.co.uk/wp-content/uploads/2025/11/loft-wardrobe.jpeg',
-      alt: 'Fitted Wardrobes — 30% Off Limited-Time Luxury Storage Solutions',
+      alt: 'Sloped-ceiling loft bedroom with fitted wardrobes and wooden bed — 30% off wardrobe offer',
     },
     slide3ElevateHome: {
       url: 'https://kudosinteriordesigns.co.uk/wp-content/uploads/2023/09/Kulhmann-Kitchens-London.jpg',
-      alt: 'Elevate Your Home with Unmatched Quality German Kitchens',
+      alt: 'Matte dark and grey modern German kitchen with brick accent wall by Kudos Interior Designs',
     },
     slide4Lifestyle: {
       url: 'https://kudosinteriordesigns.co.uk/wp-content/uploads/2025/10/1909-kitchen-5.jpg',
-      alt: 'More Than a Kitchen. It is a Lifestyle — Classic English Kitchen Design',
+      alt: 'Modern bespoke kitchen with dark green chairs by Kudos Interior Designs',
     },
     slide5AllBudgets: {
       url: 'https://kudosinteriordesigns.co.uk/wp-content/uploads/2025/11/409201_25_Softline_507_M-scaled.jpeg',
-      alt: 'Kitchen Excellence across all Budgets — Contemporary Handleless Kitchen',
+      alt: 'Warm wood and beige modern kitchen and dining space across all budgets',
     },
     slide6Flooring: {
       url: 'https://kudosinteriordesigns.co.uk/wp-content/uploads/2024/02/Flooring-Company-Harrow.jpg',
-      alt: 'European Engineered Wood Flooring by Kudos Interior Designs',
+      alt: 'Warm interior showcase featuring European engineered wood flooring by Kudos Interior Designs',
     },
   },
   homeBanners: {

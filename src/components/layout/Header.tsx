@@ -76,6 +76,7 @@ export function Header() {
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [pinnedDropdownId, setPinnedDropdownId] = useState<string | null>(null);
   const [openFlyoutId, setOpenFlyoutId] = useState<string | null>(null);
+  const [pinnedFlyoutId, setPinnedFlyoutId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedMobileL1, setExpandedMobileL1] = useState<string | null>(null);
   const [expandedMobileL2, setExpandedMobileL2] = useState<string | null>(null);
@@ -102,6 +103,7 @@ export function Header() {
     setOpenDropdownId(null);
     setPinnedDropdownId(null);
     setOpenFlyoutId(null);
+    setPinnedFlyoutId(null);
   }, [clearTimers]);
 
   const scheduleDropdownClose = useCallback(() => {
@@ -111,7 +113,8 @@ export function Header() {
     closeDropdownTimerRef.current = window.setTimeout(() => {
       setOpenDropdownId(null);
       setOpenFlyoutId(null);
-    }, 180);
+      setPinnedFlyoutId(null);
+    }, 220);
   }, []);
 
   const scheduleFlyoutClose = useCallback(() => {
@@ -119,9 +122,9 @@ export function Header() {
       window.clearTimeout(closeFlyoutTimerRef.current);
     }
     closeFlyoutTimerRef.current = window.setTimeout(() => {
-      setOpenFlyoutId(null);
-    }, 150);
-  }, []);
+      setOpenFlyoutId((current) => (pinnedFlyoutId === current ? current : null));
+    }, 180);
+  }, [pinnedFlyoutId]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -177,6 +180,12 @@ export function Header() {
     if (isPathActive(item.href)) return true;
     if (!item.children) return false;
     return item.children.some((child) => isNavItemActive(child));
+  };
+
+  const isSubItemActive = (item: NavItem): boolean => {
+    if (pathname === item.href) return true;
+    if (!item.children) return false;
+    return item.children.some((grandChild) => pathname === grandChild.href);
   };
 
   const phoneHref = `tel:${siteSettings.phone.replace(/[^+\d]/g, '')}`;
@@ -304,8 +313,12 @@ export function Header() {
                     onMouseEnter={() => {
                       clearTimers();
                       setOpenDropdownId(item.id);
+                      if (pinnedDropdownId && pinnedDropdownId !== item.id) {
+                        setPinnedDropdownId(null);
+                      }
                       if (openDropdownId !== item.id) {
                         setOpenFlyoutId(null);
+                        setPinnedFlyoutId(null);
                       }
                     }}
                     onMouseLeave={() => {
@@ -314,14 +327,14 @@ export function Header() {
                       }
                     }}
                   >
-                    <div className="flex items-center gap-1">
+                    <div className="group/nav flex items-center gap-1">
                       <Link
                         href={item.href}
                         onClick={() => closeAllDesktopMenus()}
-                        className={`relative py-2.5 text-[14px] font-semibold tracking-[0.02em] whitespace-nowrap shrink-0 transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-accent-gold after:transition-all after:duration-200 ${
+                        className={`relative py-2 text-[13px] xl:text-[13.5px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap shrink-0 transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-accent-gold after:transition-all after:duration-200 ${
                           active || isDropdownOpen
                             ? 'text-accent-gold after:w-full'
-                            : 'text-white hover:text-accent-gold after:w-0 hover:after:w-full'
+                            : 'text-white group-hover/nav:text-accent-gold after:w-0 group-hover/nav:after:w-full'
                         }`}
                       >
                         {item.label}
@@ -339,15 +352,18 @@ export function Header() {
                               setPinnedDropdownId(null);
                               setOpenDropdownId(null);
                               setOpenFlyoutId(null);
+                              setPinnedFlyoutId(null);
                             } else {
                               setPinnedDropdownId(item.id);
                               setOpenDropdownId(item.id);
+                              setOpenFlyoutId(null);
+                              setPinnedFlyoutId(null);
                             }
                           }}
                           className={`p-1 transition-colors cursor-pointer ${
                             active || isDropdownOpen
                               ? 'text-accent-gold'
-                              : 'text-white/75 hover:text-accent-gold'
+                              : 'text-white/80 group-hover/nav:text-accent-gold'
                           }`}
                         >
                           <ChevronDown
@@ -367,22 +383,24 @@ export function Header() {
                           clearTimers();
                           setOpenDropdownId(item.id);
                         }}
-                        className={`absolute top-full -mt-1 pt-2 w-[250px] z-50 ${
+                        className={`absolute top-full -mt-1 pt-2 min-w-[290px] w-max max-w-[340px] z-50 ${
                           alignRight ? 'right-0' : 'left-0'
                         }`}
                       >
-                        <ul className="bg-white text-[#202020] border border-[#E8E8E8] shadow-[0_18px_45px_rgba(0,0,0,0.28)] py-1.5">
+                        <ul className="bg-white text-[#23262D] border border-[#E8E8E8] shadow-[0_18px_45px_rgba(0,0,0,0.22)] py-2.5">
                           {item.children.map((child) => {
-                            const childActive = isNavItemActive(child);
+                            const childActive = isSubItemActive(child);
                             const hasGrandChildren = Boolean(
                               child.children && child.children.length > 0
                             );
-                            const isFlyoutOpen = openFlyoutId === child.id;
+                            const isFlyoutOpen =
+                              openFlyoutId === child.id ||
+                              pinnedFlyoutId === child.id;
 
                             return (
                               <li
                                 key={child.id}
-                                className="relative"
+                                className="relative border-b border-[#F2F2F2] last:border-b-0"
                                 onMouseEnter={() => {
                                   if (closeFlyoutTimerRef.current !== null) {
                                     window.clearTimeout(closeFlyoutTimerRef.current);
@@ -395,29 +413,71 @@ export function Header() {
                                   }
                                 }}
                                 onMouseLeave={() => {
-                                  if (hasGrandChildren) {
+                                  if (hasGrandChildren && pinnedFlyoutId !== child.id) {
                                     scheduleFlyoutClose();
                                   }
                                 }}
                               >
-                                <div className="flex items-center justify-between border-b border-[#F2F2F2] last:border-b-0">
+                                <div
+                                  className={`group/row flex items-center justify-between transition-colors ${
+                                    childActive || isFlyoutOpen
+                                      ? 'bg-[#FAFAFA] text-accent-gold'
+                                      : 'text-[#23262D] hover:bg-[#FAFAFA] hover:text-accent-gold'
+                                  }`}
+                                >
                                   <Link
                                     href={child.href}
-                                    onClick={() => closeAllDesktopMenus()}
-                                    className={`flex-1 flex items-center justify-between px-5 py-2.5 text-[13px] font-medium transition-colors ${
+                                    onClick={(event) => {
+                                      if (hasGrandChildren && !isFlyoutOpen) {
+                                        event.preventDefault();
+                                        clearTimers();
+                                        setPinnedDropdownId(item.id);
+                                        setOpenDropdownId(item.id);
+                                        setPinnedFlyoutId(child.id);
+                                        setOpenFlyoutId(child.id);
+                                        return;
+                                      }
+                                      closeAllDesktopMenus();
+                                    }}
+                                    className={`flex-1 flex items-center justify-between px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap transition-colors ${
                                       childActive || isFlyoutOpen
-                                        ? 'bg-[#F8F8F8] text-accent-gold'
-                                        : 'text-[#202020] hover:bg-[#F8F8F8] hover:text-accent-gold'
+                                        ? 'text-accent-gold'
+                                        : 'text-[#23262D] group-hover/row:text-accent-gold'
                                     }`}
                                   >
                                     <span>{child.label}</span>
-                                    {hasGrandChildren && (
+                                  </Link>
+
+                                  {hasGrandChildren && (
+                                    <button
+                                      type="button"
+                                      aria-label={`Toggle ${child.label} submenu`}
+                                      aria-expanded={isFlyoutOpen}
+                                      aria-haspopup="true"
+                                      onClick={() => {
+                                        clearTimers();
+                                        setPinnedDropdownId(item.id);
+                                        setOpenDropdownId(item.id);
+                                        if (isFlyoutOpen) {
+                                          setPinnedFlyoutId(null);
+                                          setOpenFlyoutId(null);
+                                        } else {
+                                          setPinnedFlyoutId(child.id);
+                                          setOpenFlyoutId(child.id);
+                                        }
+                                      }}
+                                      className={`pr-5 pl-2 py-3 cursor-pointer transition-colors ${
+                                        childActive || isFlyoutOpen
+                                          ? 'text-accent-gold'
+                                          : 'text-[#23262D] group-hover/row:text-accent-gold'
+                                      }`}
+                                    >
                                       <ChevronRight
-                                        className="w-3.5 h-3.5 text-accent-gold shrink-0"
+                                        className="w-3.5 h-3.5 shrink-0"
                                         aria-hidden="true"
                                       />
-                                    )}
-                                  </Link>
+                                    </button>
+                                  )}
                                 </div>
 
                                 {/* Level 2 Nested White Flyout Panel */}
@@ -430,14 +490,21 @@ export function Header() {
                                         setOpenDropdownId(item.id);
                                         setOpenFlyoutId(child.id);
                                       }}
-                                      onMouseLeave={() => scheduleFlyoutClose()}
-                                      className="absolute -top-1.5 right-full pr-2 -mr-1 xl:right-auto xl:left-full xl:pl-2 xl:-ml-1 xl:pr-0 xl:mr-0 w-[192px] z-50 before:content-[''] before:absolute before:-left-4 before:top-0 before:bottom-0 before:w-5 after:content-[''] after:absolute after:-right-4 after:top-0 after:bottom-0 after:w-5"
+                                      onMouseLeave={() => {
+                                        if (pinnedFlyoutId !== child.id) {
+                                          scheduleFlyoutClose();
+                                        }
+                                      }}
+                                      className={`absolute -top-2.5 min-w-[215px] w-max z-50 before:content-[''] before:absolute before:top-0 before:bottom-0 before:w-5 ${
+                                        alignRight
+                                          ? 'right-full pr-1.5 before:-right-4'
+                                          : 'left-full pl-1.5 before:-left-4'
+                                      }`}
                                     >
-                                      <ul className="bg-white text-[#202020] border border-[#E8E8E8] shadow-[0_18px_45px_rgba(0,0,0,0.28)] py-1.5">
+                                      <ul className="bg-white text-[#23262D] border border-[#E8E8E8] shadow-[0_18px_45px_rgba(0,0,0,0.22)] py-2.5">
                                         {child.children.map((grandChild) => {
-                                          const grandChildActive = isPathActive(
-                                            grandChild.href
-                                          );
+                                          const grandChildActive =
+                                            pathname === grandChild.href;
                                           return (
                                             <li
                                               key={grandChild.id}
@@ -446,10 +513,10 @@ export function Header() {
                                               <Link
                                                 href={grandChild.href}
                                                 onClick={() => closeAllDesktopMenus()}
-                                                className={`block px-5 py-2.5 text-[13px] font-medium transition-colors ${
+                                                className={`block px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap transition-colors ${
                                                   grandChildActive
-                                                    ? 'bg-[#F8F8F8] text-accent-gold'
-                                                    : 'text-[#202020] hover:bg-[#F8F8F8] hover:text-accent-gold'
+                                                    ? 'bg-[#FAFAFA] text-accent-gold'
+                                                    : 'text-[#23262D] hover:bg-[#FAFAFA] hover:text-accent-gold'
                                                 }`}
                                               >
                                                 {grandChild.label}
@@ -533,7 +600,7 @@ export function Header() {
                     <Link
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`py-3 text-sm font-semibold transition-colors ${
+                      className={`py-3 text-[13px] font-semibold uppercase tracking-[0.06em] transition-colors ${
                         active ? 'text-accent-gold' : 'text-white'
                       }`}
                     >
@@ -570,7 +637,7 @@ export function Header() {
                           child.children && child.children.length > 0
                         );
                         const isExpandedL2 = expandedMobileL2 === child.id;
-                        const childActive = isNavItemActive(child);
+                        const childActive = isSubItemActive(child);
 
                         return (
                           <div key={child.id}>
@@ -578,7 +645,7 @@ export function Header() {
                               <Link
                                 href={child.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`py-2 text-xs font-medium transition-colors ${
+                                className={`py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors ${
                                   childActive
                                     ? 'text-accent-gold'
                                     : 'text-[#EDEDED] hover:text-white'
@@ -616,9 +683,9 @@ export function Header() {
                                     key={grandChild.id}
                                     href={grandChild.href}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className={`block py-1.5 text-xs transition-colors ${
-                                      isPathActive(grandChild.href)
-                                        ? 'text-accent-gold font-medium'
+                                    className={`block py-1.5 text-xs font-medium uppercase tracking-[0.06em] transition-colors ${
+                                      pathname === grandChild.href
+                                        ? 'text-accent-gold'
                                         : 'text-[#9B9B9B] hover:text-white'
                                     }`}
                                   >

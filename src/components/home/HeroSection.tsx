@@ -71,14 +71,14 @@ export function HeroSection() {
         );
       })}
 
-      {/* Dark Scrim for High Legibility matching RevSlider overlay */}
+      {/* Balanced Dark Gradient / Scrim for Centered Typography Legibility */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-20 bg-gradient-to-r from-[#0e1013]/85 via-[#0e1013]/55 to-[#0e1013]/35 pointer-events-none"
+        className="absolute inset-0 z-20 bg-[#0e1013]/45 pointer-events-none"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-20 bg-gradient-to-t from-[#23262D]/85 via-transparent to-black/35 pointer-events-none"
+        className="absolute inset-0 z-20 bg-gradient-to-b from-[#0e1013]/60 via-[#0e1013]/25 to-[#23262D]/85 pointer-events-none"
       />
 
       {/* Side Prev / Next Arrows */}
@@ -108,13 +108,13 @@ export function HeroSection() {
         </>
       )}
 
-      {/* Foreground Slide Content */}
-      <div className="relative z-30 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-16 pt-32 pb-24 lg:pt-40 lg:pb-28">
+      {/* Centered Foreground Slide Content */}
+      <div className="relative z-30 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-16 pt-32 pb-28 lg:pt-40 lg:pb-32">
         <div
           key={currentSlide.id}
           onMouseEnter={() => setIsControlPaused(true)}
           onMouseLeave={() => setIsControlPaused(false)}
-          className="max-w-3xl animate-hero-fade"
+          className="max-w-4xl mx-auto text-center animate-hero-fade"
           aria-live="polite"
         >
           {currentSlide.kicker && (
@@ -122,19 +122,25 @@ export function HeroSection() {
               {currentSlide.kicker}
             </p>
           )}
-          <h1 className="text-[34px] sm:text-[48px] lg:text-[60px] font-bold text-white leading-[1.1] tracking-[-0.025em] mb-5">
+          <h1 className="text-[32px] sm:text-[46px] lg:text-[58px] font-bold text-white leading-[1.12] tracking-[-0.025em] mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
             {currentSlide.headline}
           </h1>
-          <p className="text-[15px] sm:text-lg text-[#E5E7EB] leading-relaxed max-w-2xl mb-8">
+          <p className="text-[15px] sm:text-[18px] text-white/90 leading-relaxed max-w-2xl mx-auto mb-9 drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)]">
             {currentSlide.subheadline}
           </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Button
               href={currentSlide.primaryCtaHref}
-              variant="primary"
+              variant="outline"
+              tone="dark"
               size="lg"
+              className="group/cta border-white/85 bg-black/20 backdrop-blur-[2px] text-white hover:bg-[#DAA14C] hover:border-[#DAA14C] hover:text-white px-5 py-3.5 sm:px-8 sm:py-4 text-[11px] sm:text-[12px] max-w-full whitespace-normal sm:whitespace-nowrap text-center"
             >
               <span>{currentSlide.primaryCtaLabel}</span>
+              <ChevronRight
+                className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Button>
 
             {currentSlide.secondaryCtaLabel && currentSlide.secondaryCtaHref && (
@@ -143,24 +149,26 @@ export function HeroSection() {
                 variant="outline"
                 tone="dark"
                 size="lg"
+                className="px-5 py-3.5 sm:px-8 sm:py-4 text-[11px] sm:text-[12px] max-w-full whitespace-normal sm:whitespace-nowrap text-center"
               >
-                {currentSlide.secondaryCtaLabel}
+                <span>{currentSlide.secondaryCtaLabel}</span>
+                <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Bottom Slide Bullets */}
+      {/* Bottom-Center Pagination Indicators (Elongated Pill Active, Smaller Dots Inactive) */}
       {slides.length > 1 && (
         <div
           onMouseEnter={() => setIsControlPaused(true)}
           onMouseLeave={() => setIsControlPaused(false)}
-          className="absolute inset-x-0 bottom-7 z-40"
+          className="absolute inset-x-0 bottom-7 sm:bottom-8 z-40"
         >
-          <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-16 flex items-center justify-between gap-6">
+          <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-16 flex flex-col items-center justify-center gap-4">
             <div
-              className="flex items-center gap-2.5"
+              className="flex items-center justify-center gap-2.5"
               role="tablist"
               aria-label="Hero slide selector"
             >
@@ -177,10 +185,10 @@ export function HeroSection() {
                     className="p-1.5 -m-1.5 cursor-pointer group"
                   >
                     <span
-                      className={`block h-2.5 transition-all duration-300 ${
+                      className={`block h-2 rounded-full transition-all duration-300 ${
                         isActive
                           ? 'w-8 bg-[#DAA14C]'
-                          : 'w-2.5 bg-white/40 group-hover:bg-white/80'
+                          : 'w-2 bg-white/45 group-hover:bg-white/85'
                       }`}
                     />
                   </button>
@@ -188,7 +196,7 @@ export function HeroSection() {
               })}
             </div>
 
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex md:hidden items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={goToPrev}

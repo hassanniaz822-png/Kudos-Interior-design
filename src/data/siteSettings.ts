@@ -69,126 +69,126 @@ export const siteSettings: SiteSettings = {
   navigation: [
     {
       id: 'nav-kitchens',
-      label: 'Kitchens',
+      label: 'KITCHENS',
       href: '/kitchens',
       children: [
         {
           id: 'sub-kitchen-ranges',
-          label: 'Kitchen Ranges',
+          label: 'KITCHEN RANGES',
           href: '/kitchen-collections',
         },
         {
           id: 'sub-customer-stories',
-          label: 'Customer Stories',
+          label: 'CUSTOMER STORIES',
           href: '/kitchens/customer-stories',
         },
         {
           id: 'sub-kitchen-pricing',
-          label: 'Kitchen Pricing',
+          label: 'KITCHEN PRICING',
           href: '/kitchens/kitchen-pricing',
         },
         {
           id: 'sub-utility-rooms',
-          label: 'Utility Rooms',
+          label: 'UTILITY ROOMS',
           href: '/kitchens/utility-rooms',
         },
         {
           id: 'sub-spice-kitchen',
-          label: 'Spice Kitchen',
+          label: 'SPICE KITCHEN',
           href: '/kitchens/spice-kitchen',
         },
         {
           id: 'sub-quartz-worktop',
-          label: 'Quartz Worktop',
+          label: 'QUARTZ WORKTOP',
           href: '/kitchens/quartz-worktop',
         },
         {
           id: 'sub-contract-kitchen',
-          label: 'Contract kitchen',
+          label: 'CONTRACT KITCHEN',
           href: '/kitchens/contract-kitchen',
         },
         {
           id: 'sub-testimonials',
-          label: 'Testimonials',
+          label: 'TESTIMONIALS',
           href: '/testimonials',
         },
       ],
     },
     {
       id: 'nav-fitted-wardrobes',
-      label: 'Fitted Wardrobes',
+      label: 'FITTED WARDROBES',
       href: '/fitted-wardrobes',
       children: [
         {
           id: 'sub-bespoke-wardrobes',
-          label: 'Bespoke Fitted Wardrobes',
+          label: 'BESPOKE FITTED WARDROBES',
           href: '/fitted-wardrobes',
         },
         {
           id: 'sub-living-rooms-storage',
-          label: 'Living Rooms Storage',
+          label: 'LIVING ROOMS STORAGE',
           href: '/fitted-wardrobes/living-rooms-storage',
         },
         {
           id: 'sub-media-walls',
-          label: 'Media Walls',
+          label: 'MEDIA WALLS',
           href: '/fitted-wardrobes/media-walls',
         },
         {
           id: 'sub-awkward-spaces',
-          label: 'Awkward Spaces',
+          label: 'AWKWARD SPACES',
           href: '/fitted-wardrobes/awkward-spaces',
         },
         {
           id: 'sub-loft-storage',
-          label: 'Loft Storage Solutions',
+          label: 'LOFT STORAGE SOLUTIONS',
           href: '/fitted-wardrobes/loft-storage-solutions',
         },
         {
           id: 'sub-sliding-wardrobes',
-          label: 'Sliding Door Wardrobes',
+          label: 'SLIDING DOOR WARDROBES',
           href: '/fitted-wardrobes/sliding-door-wardrobes',
         },
         {
           id: 'sub-walk-in-wardrobes',
-          label: 'Walk in Wardrobes',
+          label: 'WALK IN WARDROBES',
           href: '/fitted-wardrobes/walk-in-wardrobes',
         },
       ],
     },
     {
       id: 'nav-inspirations',
-      label: 'Inspirations',
+      label: 'INSPIRATIONS',
       href: '/inspirations',
       children: [
         {
           id: 'sub-inspirations',
-          label: 'Inspirations',
-          href: '/blog',
+          label: 'INSPIRATIONS',
+          href: '/inspirations',
         },
         {
           id: 'sub-projects',
-          label: 'Projects',
+          label: 'PROJECTS',
           href: '/projects',
         },
         {
           id: 'sub-kitchens-videos',
-          label: 'Kitchens Videos',
+          label: 'KITCHENS VIDEOS',
           href: '/inspirations/kitchens-videos',
         },
         {
           id: 'sub-floorings',
-          label: 'Floorings',
+          label: 'FLOORINGS',
           href: '/flooring',
           children: [
             {
               id: 'sub-floorings-shop',
-              label: 'Shop',
+              label: 'SHOP',
               href: '/inspirations/floorings/shop',
             },
             {
               id: 'sub-floorings-flooring',
-              label: 'Flooring',
+              label: 'FLOORING',
               href: '/flooring',
             },
           ],
@@ -197,22 +197,22 @@ export const siteSettings: SiteSettings = {
     },
     {
       id: 'nav-contact',
-      label: 'Contact us',
+      label: 'CONTACT US',
       href: '/contact',
       children: [
         {
           id: 'sub-book-appointment',
-          label: 'Book Appointment',
+          label: 'BOOK APPOINTMENT',
           href: '/contact/book-appointment',
         },
         {
           id: 'sub-visit-showroom',
-          label: 'Visit Showroom',
+          label: 'VISIT SHOWROOM',
           href: '/contact/visit-showroom',
         },
         {
           id: 'sub-wardrobe-home-measure',
-          label: 'Book A Wardrobe Home Measure',
+          label: 'BOOK A WARDROBE HOME MEASURE',
           href: '/contact/book-a-wardrobe-home-measure',
         },
       ],
