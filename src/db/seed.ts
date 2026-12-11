@@ -1,4 +1,5 @@
 import { pathToFileURL } from 'node:url';
+import { and, eq } from 'drizzle-orm';
 import {
   buildInitialMediaAssets,
   buildInitialSiteContent,
@@ -7,6 +8,7 @@ import {
 import { homeData } from '@/data/homeData';
 import { projectsData } from '@/data/projectsData';
 import { testimonialsData } from '@/data/testimonialsData';
+import { loadDatabaseEnv } from '@/db/env';
 import { getDb, isDatabaseConfigured } from '@/db/index';
 import {
   heroSlides,
@@ -22,6 +24,7 @@ import { hashPassword } from '@/lib/auth/password';
 export interface SeedResult {
   seeded: boolean;
   reason?: string;
+  adminReady?: boolean;
   counts?: {
     heroSlides: number;
     mediaAssets: number;
@@ -283,8 +286,15 @@ export async function seedDatabase(): Promise<SeedResult> {
     seededUsersCount++;
   }
 
+  const activeAdmins = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.role, 'admin'), eq(users.isActive, true)))
+    .limit(1);
+
   return {
     seeded: true,
+    adminReady: activeAdmins.length > 0,
     counts: {
       heroSlides: homeData.heroSlides.length,
       mediaAssets: initialMedia.length,
@@ -305,10 +315,19 @@ const isDirectCliExecution =
   import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isDirectCliExecution) {
-  import('dotenv/config')
-    .then(() => seedDatabase())
+  loadDatabaseEnv();
+  seedDatabase()
     .then((result) => {
       console.log('Kudos seed result:', JSON.stringify(result, null, 2));
+      if (!result.seeded) {
+        process.exit(1);
+      }
+      if (!result.adminReady) {
+        console.error(
+          'Warning: No active admin user found. Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env.local or environment and re-run npm run db:seed.'
+        );
+        process.exit(1);
+      }
       process.exit(0);
     })
     .catch((error) => {
