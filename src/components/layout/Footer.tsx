@@ -276,6 +276,13 @@ export function Footer() {
               </Link>
             ))}
 
+            <Link
+              href="/admin"
+              className="hover:text-accent-gold transition-colors text-[#9B9B9B]"
+            >
+              Admin Preview
+            </Link>
+
             <button
               type="button"
               onClick={handleBackToTop}

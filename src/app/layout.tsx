@@ -5,10 +5,7 @@ import {
   Plus_Jakarta_Sans,
   Poppins,
 } from 'next/font/google';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { MobileStickyBar } from '@/components/layout/MobileStickyBar';
-import { FloatingChatWidget } from '@/components/shared/FloatingChatWidget';
+import { SiteShell } from '@/components/layout/SiteShell';
 import { siteSettings } from '@/data/siteSettings';
 import './globals.css';
 
@@ -63,12 +60,8 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${plusJakartaSans.variable} ${montserrat.variable} ${poppins.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-bg-primary text-text-primary font-sans antialiased pb-14 lg:pb-0">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <FloatingChatWidget />
-        <MobileStickyBar />
+      <body className="min-h-screen bg-bg-primary text-text-primary font-sans antialiased">
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
