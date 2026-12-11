@@ -2,16 +2,19 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
 import { KudosLogo } from '@/components/shared/KudosLogo';
 
 interface AdminLoginFormProps {
   initialNeedsSetup: boolean;
+  initialConfigError?: string | null;
 }
 
-export function AdminLoginForm({ initialNeedsSetup }: AdminLoginFormProps) {
-  const router = useRouter();
+export function AdminLoginForm({
+  initialNeedsSetup,
+  initialConfigError = null,
+}: AdminLoginFormProps) {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next');
 
@@ -20,7 +23,9 @@ export function AdminLoginForm({ initialNeedsSetup }: AdminLoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    initialConfigError
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const safeRedirectTarget =
@@ -41,6 +46,7 @@ export function AdminLoginForm({ initialNeedsSetup }: AdminLoginFormProps) {
 
       const response = await fetch(endpoint, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
@@ -63,8 +69,9 @@ export function AdminLoginForm({ initialNeedsSetup }: AdminLoginFormProps) {
         return;
       }
 
-      router.push(safeRedirectTarget);
-      router.refresh();
+      // Full navigation ensures browser sends the newly set HttpOnly cookie cleanly
+      // and avoids stale Next.js App Router client cache redirects back to /admin/login.
+      window.location.assign(safeRedirectTarget);
     } catch {
       setErrorMessage('Network error while authenticating. Please try again.');
     } finally {
@@ -221,7 +228,7 @@ export function AdminLoginForm({ initialNeedsSetup }: AdminLoginFormProps) {
               type="button"
               onClick={() => {
                 setIsSetupMode((prev) => !prev);
-                setErrorMessage(null);
+                setErrorMessage(initialConfigError);
               }}
               className="font-semibold text-[#DAA14C] hover:text-[#23262D] cursor-pointer"
             >

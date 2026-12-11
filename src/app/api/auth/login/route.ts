@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifySameOrigin } from '@/lib/auth/guards';
 import {
+  getJwtConfigError,
   getSessionCookieOptions,
   SESSION_COOKIE_NAME,
   signSessionToken,
@@ -16,6 +17,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const jwtError = getJwtConfigError();
+  if (jwtError) {
+    return NextResponse.json({ error: jwtError }, { status: 500 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -29,25 +35,47 @@ export async function POST(request: Request) {
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? 'Invalid credentials format.' },
+      {
+        error:
+          parsed.error.issues[0]?.message ?? 'Invalid credentials format.',
+      },
       { status: 400 }
     );
   }
 
-  const user = await authenticateUser(parsed.data.email, parsed.data.password);
-  if (!user) {
+  const authResult = await authenticateUser(
+    parsed.data.email,
+    parsed.data.password
+  );
+
+  if (!authResult.ok) {
     return NextResponse.json(
-      { error: 'Invalid email or password.' },
-      { status: 401 }
+      { error: authResult.error },
+      { status: authResult.status }
     );
   }
 
-  const token = await signSessionToken(user);
-  const response = NextResponse.json({
-    authenticated: true,
-    user,
-  });
+  try {
+    const token = await signSessionToken(authResult.user);
+    const response = NextResponse.json({
+      authenticated: true,
+      user: authResult.user,
+    });
 
-  response.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
-  return response;
+    response.cookies.set(
+      SESSION_COOKIE_NAME,
+      token,
+      getSessionCookieOptions(request)
+    );
+    return response;
+  } catch (error) {
+    console.error('JWT signing failure during login:', error);
+    return NextResponse.json(
+      {
+        error:
+          'Failed to create session token. Please check JWT_SECRET configuration.',
+      },
+      { status: 500 }
+    );
+  }
 }

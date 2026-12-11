@@ -82,32 +82,116 @@ export async function getAuthStatusSummary(): Promise<{
   };
 }
 
+export type AuthAttemptResult =
+  | { ok: true; user: AdminSessionUser }
+  | { ok: false; status: 401 | 500; error: string };
+
 export async function authenticateUser(
   emailInput: string,
   passwordInput: string
-): Promise<AdminSessionUser | null> {
+): Promise<AuthAttemptResult> {
   const email = emailInput.trim().toLowerCase();
 
-  // Configured env credentials always work on server (preview or production bootstrap)
   const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
-  if (
-    adminEmail &&
-    adminPassword &&
-    email === adminEmail &&
-    constantTimeMatch(passwordInput, adminPassword)
-  ) {
+  const adminName = process.env.SEED_ADMIN_NAME?.trim() || 'Studio Admin';
+
+  // When SEED_ADMIN_EMAIL & SEED_ADMIN_PASSWORD are configured in env,
+  // treat them as authoritative and sync any existing DB password hash.
+  if (adminEmail && adminPassword && email === adminEmail) {
+    const matchesEnvPassword =
+      constantTimeMatch(passwordInput, adminPassword) ||
+      constantTimeMatch(passwordInput.trim(), adminPassword);
+
+    if (!matchesEnvPassword) {
+      return {
+        ok: false,
+        status: 401,
+        error: 'Invalid email or password.',
+      };
+    }
+
+    const db = getDb();
+    if (db && isDatabaseConfigured()) {
+      try {
+        const existingRows = await db
+          .select()
+          .from(users)
+          .where(eq(users.email, adminEmail))
+          .limit(1);
+
+        const freshPasswordHash = hashPassword(adminPassword);
+        const existing = existingRows[0];
+
+        if (existing) {
+          const [updated] = await db
+            .update(users)
+            .set({
+              name: existing.name || adminName,
+              role: 'admin',
+              passwordHash: freshPasswordHash,
+              isActive: true,
+              updatedAt: new Date(),
+            })
+            .where(eq(users.id, existing.id))
+            .returning();
+
+          return {
+            ok: true,
+            user: {
+              userId: String(updated.id),
+              email: updated.email,
+              name: updated.name,
+              role: 'admin',
+            },
+          };
+        }
+
+        const [created] = await db
+          .insert(users)
+          .values({
+            email: adminEmail,
+            name: adminName,
+            role: 'admin',
+            passwordHash: freshPasswordHash,
+            isActive: true,
+          })
+          .returning();
+
+        return {
+          ok: true,
+          user: {
+            userId: String(created.id),
+            email: created.email,
+            name: created.name,
+            role: 'admin',
+          },
+        };
+      } catch (error) {
+        console.error('Database admin sync error:', error);
+        return {
+          ok: false,
+          status: 500,
+          error:
+            'Database error while syncing administrator credentials. Verify DATABASE_URL and database schema.',
+        };
+      }
+    }
+
     return {
-      userId: 'env-admin',
-      email: adminEmail,
-      name: process.env.SEED_ADMIN_NAME?.trim() || 'Studio Admin',
-      role: 'admin',
+      ok: true,
+      user: {
+        userId: 'env-admin',
+        email: adminEmail,
+        name: adminName,
+        role: 'admin',
+      },
     };
   }
 
   // Database mode (Neon PostgreSQL)
   const db = getDb();
-  if (db) {
+  if (db && isDatabaseConfigured()) {
     try {
       const rows = await db
         .select()
@@ -115,18 +199,39 @@ export async function authenticateUser(
         .where(eq(users.email, email))
         .limit(1);
       const user = rows[0];
-      if (!user || !user.isActive || user.role !== 'admin') return null;
-      if (!verifyPassword(passwordInput, user.passwordHash)) return null;
+      if (!user || !user.isActive || user.role !== 'admin') {
+        return {
+          ok: false,
+          status: 401,
+          error: 'Invalid email or password.',
+        };
+      }
+
+      if (!verifyPassword(passwordInput, user.passwordHash)) {
+        return {
+          ok: false,
+          status: 401,
+          error: 'Invalid email or password.',
+        };
+      }
 
       return {
-        userId: String(user.id),
-        email: user.email,
-        name: user.name,
-        role: user.role,
+        ok: true,
+        user: {
+          userId: String(user.id),
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        },
       };
     } catch (error) {
       console.error('Database authentication error:', error);
-      return null;
+      return {
+        ok: false,
+        status: 500,
+        error:
+          'Database error during login. Please verify DATABASE_URL and that database tables exist.',
+      };
     }
   }
 
@@ -137,14 +242,21 @@ export async function authenticateUser(
   );
   if (matched && verifyPassword(passwordInput, matched.passwordHash)) {
     return {
-      userId: matched.id,
-      email: matched.email,
-      name: matched.name,
-      role: matched.role,
+      ok: true,
+      user: {
+        userId: matched.id,
+        email: matched.email,
+        name: matched.name,
+        role: matched.role,
+      },
     };
   }
 
-  return null;
+  return {
+    ok: false,
+    status: 401,
+    error: 'Invalid email or password.',
+  };
 }
 
 export async function bootstrapFirstAdmin(input: {
@@ -196,7 +308,7 @@ export async function bootstrapFirstAdmin(input: {
       return {
         ok: false,
         status: 500,
-        error: 'Unable to save administrator account.',
+        error: 'Unable to save administrator account in database.',
       };
     }
   }

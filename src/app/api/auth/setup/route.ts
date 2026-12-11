@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifySameOrigin } from '@/lib/auth/guards';
 import {
+  getJwtConfigError,
   getSessionCookieOptions,
   SESSION_COOKIE_NAME,
   signSessionToken,
@@ -14,6 +15,11 @@ export async function POST(request: Request) {
       { error: 'Invalid request origin.' },
       { status: 403 }
     );
+  }
+
+  const jwtError = getJwtConfigError();
+  if (jwtError) {
+    return NextResponse.json({ error: jwtError }, { status: 500 });
   }
 
   let body: unknown;
@@ -48,6 +54,10 @@ export async function POST(request: Request) {
     { status: 201 }
   );
 
-  response.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
+  response.cookies.set(
+    SESSION_COOKIE_NAME,
+    token,
+    getSessionCookieOptions(request)
+  );
   return response;
 }

@@ -20,10 +20,31 @@ export function hasConfiguredJwtSecret(): boolean {
   return Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length > 0);
 }
 
+export function isProductionAuthMode(): boolean {
+  return (
+    process.env.NODE_ENV === 'production' ||
+    Boolean(process.env.VERCEL) ||
+    Boolean(process.env.VERCEL_ENV)
+  );
+}
+
+export function getJwtConfigError(): string | null {
+  if (isProductionAuthMode() && !hasConfiguredJwtSecret()) {
+    return 'Server authentication is misconfigured: JWT_SECRET environment variable is missing.';
+  }
+  return null;
+}
+
 function getJwtSecretBytes(): Uint8Array {
   const configured = process.env.JWT_SECRET?.trim();
   if (configured) {
     return new TextEncoder().encode(configured);
+  }
+
+  if (isProductionAuthMode()) {
+    throw new Error(
+      'JWT_SECRET environment variable is required in production.'
+    );
   }
 
   if (!globalThis.__kudosEphemeralJwtSecret) {
@@ -82,12 +103,35 @@ export async function verifySessionToken(
   }
 }
 
-export function getSessionCookieOptions(maxAge = SESSION_MAX_AGE_SECONDS) {
+export function getSessionCookieOptions(
+  request?: Request,
+  maxAge = SESSION_MAX_AGE_SECONDS
+) {
+  const forwardedProto = request?.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase();
+  const requestIsHttps =
+    forwardedProto === 'https' || Boolean(request?.url.startsWith('https://'));
+
+  const rawHost =
+    request?.headers.get('x-forwarded-host') ||
+    request?.headers.get('host') ||
+    '';
+  const host = rawHost.split(',')[0]?.trim().toLowerCase() ?? '';
+  const isLocalhost =
+    host.startsWith('localhost') || host.startsWith('127.0.0.1');
+
+  const secure = request
+    ? requestIsHttps || (isProductionAuthMode() && !isLocalhost)
+    : isProductionAuthMode();
+
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
     path: '/',
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     maxAge,
   };
 }

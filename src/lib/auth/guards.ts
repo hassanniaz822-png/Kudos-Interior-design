@@ -16,8 +16,9 @@ export async function getServerSession(): Promise<AdminSessionUser | null> {
 export function verifySameOrigin(request: Request): boolean {
   const originHeader = request.headers.get('origin');
   const refererHeader = request.headers.get('referer');
-  const hostHeader =
+  const rawHost =
     request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const hostHeader = rawHost?.split(',')[0]?.trim();
 
   if (!hostHeader) {
     return true;
