@@ -1,3 +1,4 @@
+import { getWorkspaceState } from '@/lib/cms/store';
 import { HeroSection } from '@/components/home/HeroSection';
 import { BrandIntroSection } from '@/components/home/BrandIntroSection';
 import { ServicesSection } from '@/components/home/ServicesSection';
@@ -10,11 +11,16 @@ import { MeticulousDetailsSection } from '@/components/home/MeticulousDetailsSec
 import { HomeBlogSection } from '@/components/home/HomeBlogSection';
 import { ConsultationBanner } from '@/components/shared/ConsultationBanner';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const { workspace } = await getWorkspaceState();
+  const activeSlides = workspace.slides.filter((slide) => slide.isActive);
+
   return (
     <div className="bg-[#23262D]">
-      <HeroSection />
-      <BrandIntroSection />
+      <HeroSection slides={activeSlides.length > 0 ? activeSlides : undefined} />
+      <BrandIntroSection storyOverride={workspace.siteContent.brandStory} />
       <ServicesSection />
       <WhyChooseUsSection />
       <KitchenFeaturesReelsSection />

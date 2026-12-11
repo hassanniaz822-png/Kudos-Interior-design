@@ -79,13 +79,14 @@ export function Footer() {
 
   const [emailInput, setEmailInput] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleNewsletterSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleNewsletterSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = emailInput.trim();
 
@@ -100,8 +101,34 @@ export function Footer() {
     }
 
     setErrorMessage(null);
-    setIsSubscribed(true);
-    setEmailInput('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed, source: 'footer' }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !data.ok) {
+        setErrorMessage(
+          data.error ?? 'Unable to subscribe right now. Please try again.'
+        );
+        return;
+      }
+
+      setIsSubscribed(true);
+      setEmailInput('');
+    } catch {
+      setErrorMessage('Network error while subscribing. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -245,9 +272,12 @@ export function Footer() {
 
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2 bg-accent-gold hover:bg-accent-gold-hover text-white px-5 py-3 text-xs font-extrabold uppercase tracking-[0.11em] transition-colors cursor-pointer"
+                      disabled={isSubmitting}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-accent-gold hover:bg-accent-gold-hover disabled:opacity-60 text-white px-5 py-3 text-xs font-extrabold uppercase tracking-[0.11em] transition-colors cursor-pointer"
                     >
-                      <span>{newsletter.submitLabel}</span>
+                      <span>
+                        {isSubmitting ? 'Subscribing...' : newsletter.submitLabel}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </form>

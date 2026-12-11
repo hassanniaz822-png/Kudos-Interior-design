@@ -4,12 +4,18 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { homeData } from '@/data/homeData';
+import type { HeroSlide } from '@/types/content';
 import { Button } from '@/components/ui/Button';
 
 const AUTO_ADVANCE_MS = 6000;
 
-export function HeroSection() {
-  const slides = homeData.heroSlides;
+export function HeroSection({
+  slides: propSlides,
+}: {
+  slides?: HeroSlide[];
+} = {}) {
+  const slides =
+    propSlides && propSlides.length > 0 ? propSlides : homeData.heroSlides;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isControlPaused, setIsControlPaused] = useState(false);
 

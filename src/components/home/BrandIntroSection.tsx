@@ -1,8 +1,28 @@
 import { homeData } from '@/data/homeData';
+import type { AdminSiteContent } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 
-export function BrandIntroSection() {
-  const { brandStory } = homeData;
+export function BrandIntroSection({
+  storyOverride,
+}: {
+  storyOverride?: AdminSiteContent['brandStory'];
+} = {}) {
+  const baseStory = homeData.brandStory;
+  const brandStory = storyOverride
+    ? {
+        ...baseStory,
+        yearsNumber: storyOverride.yearsNumber,
+        yearsLabel: storyOverride.yearsLabel,
+        kicker: storyOverride.kicker,
+        title: storyOverride.title,
+        paragraphs: [
+          storyOverride.paragraph,
+          ...baseStory.paragraphs.slice(1),
+        ],
+        ctaLabel: storyOverride.ctaLabel,
+        ctaHref: storyOverride.ctaHref,
+      }
+    : baseStory;
 
   return (
     <section className="bg-[#23262D] py-16 lg:py-24 border-b border-white/10">

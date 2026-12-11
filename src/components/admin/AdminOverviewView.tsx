@@ -13,7 +13,7 @@ import { useAdmin } from '@/components/admin/AdminContext';
 import { AdminImage } from '@/components/admin/AdminImage';
 
 export function AdminOverviewView() {
-  const { state } = useAdmin();
+  const { state, storageMode, cloudinaryConfigured } = useAdmin();
 
   const activeSlidesCount = state.slides.filter((s) => s.isActive).length;
   const newInquiriesCount = state.inquiries.filter(
@@ -101,9 +101,12 @@ export function AdminOverviewView() {
             Content &amp; Inquiry Overview
           </h1>
           <p className="text-sm text-[#535353] mt-1.5 max-w-2xl">
-            Interactive frontend preview seeded from live Kudos data files. Test
-            edits to hero slides, showroom text, media URLs, projects, reviews,
-            and consultation inquiries before connecting Neon PostgreSQL.
+            {storageMode === 'database'
+              ? 'Connected to Neon PostgreSQL with Drizzle ORM.'
+              : 'Running in safe preview fallback mode (set DATABASE_URL to persist changes in Neon PostgreSQL).'}{' '}
+            {cloudinaryConfigured
+              ? 'Cloudinary signed uploads are active.'
+              : 'Register image URLs directly or configure Cloudinary keys for file uploads.'}
           </p>
         </div>
 

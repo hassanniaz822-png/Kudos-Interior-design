@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -16,7 +17,6 @@ import {
 } from '@/data/adminSeedData';
 import type {
   AdminHeroSlide,
-  AdminInquiry,
   AdminMediaAsset,
   AdminSiteContent,
   AdminWorkspaceState,
@@ -24,35 +24,42 @@ import type {
 } from '@/types/admin';
 import type { ProjectItem, TestimonialItem } from '@/types/content';
 
-const STORAGE_KEY = 'kudos_admin_workspace_v1';
-
 interface AdminContextValue {
   state: AdminWorkspaceState;
+  storageMode: 'database' | 'preview';
+  cloudinaryConfigured: boolean;
   isHydrated: boolean;
   lastSavedNote: string | null;
   clearLastSavedNote: () => void;
   updateSlide: (id: string, patch: Partial<AdminHeroSlide>) => void;
-  addSlide: (slide: Omit<AdminHeroSlide, 'id'>) => string;
-  deleteSlide: (id: string) => void;
-  moveSlide: (id: string, direction: 'up' | 'down') => void;
-  resetSlides: () => void;
-  updateSiteContent: (next: AdminSiteContent) => void;
-  resetSiteContent: () => void;
-  addMediaAsset: (asset: Omit<AdminMediaAsset, 'id'>) => AdminMediaAsset;
+  addSlide: (slide: Omit<AdminHeroSlide, 'id'>) => Promise<string>;
+  deleteSlide: (id: string) => Promise<void>;
+  moveSlide: (id: string, direction: 'up' | 'down') => Promise<void>;
+  resetSlides: () => Promise<void>;
+  updateSiteContent: (next: AdminSiteContent) => Promise<void>;
+  resetSiteContent: () => Promise<void>;
+  addMediaAsset: (
+    asset: Omit<AdminMediaAsset, 'id'>
+  ) => Promise<AdminMediaAsset | null>;
   updateMediaAsset: (
     id: string,
-    patch: Partial<Pick<AdminMediaAsset, 'url' | 'alt' | 'label' | 'category'>>,
+    patch: Partial<
+      Pick<AdminMediaAsset, 'url' | 'publicId' | 'alt' | 'label' | 'category'>
+    >,
     propagateUrl?: boolean
-  ) => void;
-  deleteMediaAsset: (id: string) => void;
-  addProject: (project: Omit<ProjectItem, 'id'>) => void;
-  updateProject: (id: string, patch: Partial<ProjectItem>) => void;
-  deleteProject: (id: string) => void;
-  addTestimonial: (testimonial: Omit<TestimonialItem, 'id'>) => void;
-  updateTestimonial: (id: string, patch: Partial<TestimonialItem>) => void;
-  deleteTestimonial: (id: string) => void;
-  updateInquiryStatus: (id: string, status: InquiryStatus) => void;
-  resetAllToDefaults: () => void;
+  ) => Promise<void>;
+  deleteMediaAsset: (id: string) => Promise<void>;
+  addProject: (project: Omit<ProjectItem, 'id'>) => Promise<void>;
+  updateProject: (id: string, patch: Partial<ProjectItem>) => Promise<void>;
+  deleteProject: (id: string) => Promise<void>;
+  addTestimonial: (testimonial: Omit<TestimonialItem, 'id'>) => Promise<void>;
+  updateTestimonial: (
+    id: string,
+    patch: Partial<TestimonialItem>
+  ) => Promise<void>;
+  deleteTestimonial: (id: string) => Promise<void>;
+  updateInquiryStatus: (id: string, status: InquiryStatus) => Promise<void>;
+  resetAllToDefaults: () => Promise<void>;
 }
 
 const AdminContext = createContext<AdminContextValue | null>(null);
@@ -61,47 +68,17 @@ export function AdminStateProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AdminWorkspaceState>(() =>
     buildInitialAdminState()
   );
+  const [storageMode, setStorageMode] = useState<'database' | 'preview'>(
+    'preview'
+  );
+  const [cloudinaryConfigured, setCloudinaryConfigured] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [lastSavedNote, setLastSavedNote] = useState<string | null>(null);
 
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<AdminWorkspaceState>;
-        const defaults = buildInitialAdminState();
-        setState({
-          slides: Array.isArray(parsed.slides) ? parsed.slides : defaults.slides,
-          mediaAssets: Array.isArray(parsed.mediaAssets)
-            ? parsed.mediaAssets
-            : defaults.mediaAssets,
-          projects: Array.isArray(parsed.projects)
-            ? parsed.projects
-            : defaults.projects,
-          testimonials: Array.isArray(parsed.testimonials)
-            ? parsed.testimonials
-            : defaults.testimonials,
-          inquiries: Array.isArray(parsed.inquiries)
-            ? parsed.inquiries
-            : defaults.inquiries,
-          siteContent: parsed.siteContent ?? defaults.siteContent,
-        });
-      }
-    } catch {
-      setState(buildInitialAdminState());
-    } finally {
-      setIsHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isHydrated) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota issues gracefully in preview mode
-    }
-  }, [state, isHydrated]);
+  const slidePatchTimers = useRef<Record<string, number>>({});
+  const pendingSlidePatches = useRef<Record<string, Partial<AdminHeroSlide>>>(
+    {}
+  );
 
   const notify = useCallback((message: string) => {
     setLastSavedNote(message);
@@ -111,43 +88,141 @@ export function AdminStateProvider({ children }: { children: ReactNode }) {
     setLastSavedNote(null);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/workspace', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          mode?: 'database' | 'preview';
+          cloudinaryConfigured?: boolean;
+          workspace?: AdminWorkspaceState;
+        };
+        if (!active || !data.workspace) return;
+        setState(data.workspace);
+        if (data.mode) setStorageMode(data.mode);
+        setCloudinaryConfigured(Boolean(data.cloudinaryConfigured));
+      } catch {
+        // Keep seeded defaults cleanly
+      } finally {
+        if (active) setIsHydrated(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+      Object.values(slidePatchTimers.current).forEach((timerId) =>
+        window.clearTimeout(timerId)
+      );
+    };
+  }, []);
+
+  const flushSlidePatch = useCallback(
+    async (id: string) => {
+      const patch = pendingSlidePatches.current[id];
+      delete pendingSlidePatches.current[id];
+      if (!patch || Object.keys(patch).length === 0) return;
+
+      try {
+        const res = await fetch(`/api/admin/slides/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch),
+        });
+        if (res.ok) {
+          notify(
+            storageMode === 'database'
+              ? 'Hero slide saved to Neon PostgreSQL.'
+              : 'Hero slide saved.'
+          );
+        } else {
+          const err = (await res.json().catch(() => ({}))) as { error?: string };
+          notify(err.error ?? 'Failed to save hero slide changes.');
+        }
+      } catch {
+        notify('Network error while saving hero slide.');
+      }
+    },
+    [notify, storageMode]
+  );
+
   const updateSlide = useCallback(
     (id: string, patch: Partial<AdminHeroSlide>) => {
       setState((prev) => ({
         ...prev,
         slides: prev.slides.map((s) => (s.id === id ? { ...s, ...patch } : s)),
       }));
-      notify('Hero slide updated in local preview state.');
+
+      pendingSlidePatches.current[id] = {
+        ...pendingSlidePatches.current[id],
+        ...patch,
+      };
+
+      if (slidePatchTimers.current[id]) {
+        window.clearTimeout(slidePatchTimers.current[id]);
+      }
+
+      // Immediate save for visibility toggle, short debounce for typing
+      const delay = Object.keys(patch).length === 1 && 'isActive' in patch ? 0 : 450;
+      slidePatchTimers.current[id] = window.setTimeout(() => {
+        void flushSlidePatch(id);
+      }, delay);
     },
-    [notify]
+    [flushSlidePatch]
   );
 
   const addSlide = useCallback(
-    (slide: Omit<AdminHeroSlide, 'id'>) => {
-      const id = `hero-slide-${Date.now()}`;
-      setState((prev) => ({
-        ...prev,
-        slides: [...prev.slides, { ...slide, id }],
-      }));
-      notify('New hero slide added to slider list.');
-      return id;
+    async (slide: Omit<AdminHeroSlide, 'id'>): Promise<string> => {
+      try {
+        const res = await fetch('/api/admin/slides', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(slide),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          slide?: AdminHeroSlide;
+          error?: string;
+        };
+        if (res.ok && data.slide) {
+          const created = data.slide;
+          setState((prev) => ({
+            ...prev,
+            slides: [...prev.slides, created],
+          }));
+          notify('New hero slide saved.');
+          return created.id;
+        }
+        notify(data.error ?? 'Unable to create hero slide.');
+      } catch {
+        notify('Network error while adding hero slide.');
+      }
+      return state.slides[0]?.id ?? '';
     },
-    [notify]
+    [notify, state.slides]
   );
 
   const deleteSlide = useCallback(
-    (id: string) => {
+    async (id: string) => {
       setState((prev) => ({
         ...prev,
         slides: prev.slides.filter((s) => s.id !== id),
       }));
-      notify('Hero slide removed.');
+      try {
+        const res = await fetch(`/api/admin/slides/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+        notify(res.ok ? 'Hero slide removed.' : 'Unable to delete hero slide.');
+      } catch {
+        notify('Network error while deleting hero slide.');
+      }
     },
     [notify]
   );
 
   const moveSlide = useCallback(
-    (id: string, direction: 'up' | 'down') => {
+    async (id: string, direction: 'up' | 'down') => {
+      let orderedIds: string[] = [];
       setState((prev) => {
         const index = prev.slides.findIndex((s) => s.id === id);
         if (index === -1) return prev;
@@ -156,206 +231,449 @@ export function AdminStateProvider({ children }: { children: ReactNode }) {
         const nextSlides = [...prev.slides];
         const [moved] = nextSlides.splice(index, 1);
         nextSlides.splice(targetIndex, 0, moved);
+        orderedIds = nextSlides.map((s) => s.id);
         return { ...prev, slides: nextSlides };
       });
-      notify('Hero slide order updated.');
+
+      if (orderedIds.length === 0) return;
+
+      try {
+        const res = await fetch('/api/admin/slides', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderedIds }),
+        });
+        if (res.ok) {
+          notify('Hero slide order saved.');
+        }
+      } catch {
+        notify('Failed to persist slide order.');
+      }
     },
     [notify]
   );
 
-  const resetSlides = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      slides: buildInitialHeroSlides(),
-    }));
-    notify('Hero slides restored to initial 6-slide defaults.');
+  const resetSlides = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/slides', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset' }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        slides?: AdminHeroSlide[];
+      };
+      if (res.ok && data.slides) {
+        setState((prev) => ({ ...prev, slides: data.slides! }));
+        notify('Hero slides restored to initial 6-slide defaults.');
+        return;
+      }
+    } catch {
+      // fallback below
+    }
+    setState((prev) => ({ ...prev, slides: buildInitialHeroSlides() }));
+    notify('Hero slides restored.');
   }, [notify]);
 
   const updateSiteContent = useCallback(
-    (next: AdminSiteContent) => {
-      setState((prev) => ({
-        ...prev,
-        siteContent: next,
-      }));
-      notify('Site copy and showroom details saved to local preview state.');
+    async (next: AdminSiteContent) => {
+      setState((prev) => ({ ...prev, siteContent: next }));
+      try {
+        const res = await fetch('/api/admin/content', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(next),
+        });
+        if (res.ok) {
+          notify(
+            storageMode === 'database'
+              ? 'Site copy & showroom settings saved to Neon PostgreSQL.'
+              : 'Site copy & showroom details saved.'
+          );
+        } else {
+          const err = (await res.json().catch(() => ({}))) as { error?: string };
+          notify(err.error ?? 'Failed to save site content.');
+        }
+      } catch {
+        notify('Network error while saving site content.');
+      }
     },
-    [notify]
+    [notify, storageMode]
   );
 
-  const resetSiteContent = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      siteContent: buildInitialSiteContent(),
-    }));
+  const resetSiteContent = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset' }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        siteContent?: AdminSiteContent;
+      };
+      if (res.ok && data.siteContent) {
+        setState((prev) => ({ ...prev, siteContent: data.siteContent! }));
+        notify('Site text restored to defaults.');
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    setState((prev) => ({ ...prev, siteContent: buildInitialSiteContent() }));
     notify('Site text restored to defaults.');
   }, [notify]);
 
   const addMediaAsset = useCallback(
-    (asset: Omit<AdminMediaAsset, 'id'>): AdminMediaAsset => {
-      const created: AdminMediaAsset = {
-        ...asset,
-        id: `custom-${Date.now()}`,
-        isCustom: true,
-      };
-      setState((prev) => ({
-        ...prev,
-        mediaAssets: [created, ...prev.mediaAssets],
-      }));
-      notify(`Added "${created.label}" to media library.`);
-      return created;
+    async (
+      asset: Omit<AdminMediaAsset, 'id'>
+    ): Promise<AdminMediaAsset | null> => {
+      try {
+        const res = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            assetKey: asset.key,
+            category: asset.category,
+            label: asset.label,
+            url: asset.url,
+            publicId: asset.publicId ?? null,
+            altText: asset.alt,
+            sortOrder: asset.sortOrder ?? 0,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          asset?: AdminMediaAsset;
+          error?: string;
+        };
+        if (res.ok && data.asset) {
+          setState((prev) => ({
+            ...prev,
+            mediaAssets: [data.asset!, ...prev.mediaAssets],
+          }));
+          notify(`Saved "${data.asset.label}" to media library.`);
+          return data.asset;
+        }
+        notify(data.error ?? 'Unable to save media asset.');
+      } catch {
+        notify('Network error while adding media asset.');
+      }
+      return null;
     },
     [notify]
   );
 
   const updateMediaAsset = useCallback(
-    (
+    async (
       id: string,
-      patch: Partial<Pick<AdminMediaAsset, 'url' | 'alt' | 'label' | 'category'>>,
+      patch: Partial<
+        Pick<AdminMediaAsset, 'url' | 'publicId' | 'alt' | 'label' | 'category'>
+      >,
       propagateUrl = true
     ) => {
-      setState((prev) => {
-        const existing = prev.mediaAssets.find((item) => item.id === id);
-        if (!existing) return prev;
-        const oldUrl = existing.url;
-        const newUrl = patch.url ?? oldUrl;
-        const newAlt = patch.alt ?? existing.alt;
-
-        return {
-          ...prev,
-          mediaAssets: prev.mediaAssets.map((item) =>
-            item.id === id ? { ...item, ...patch } : item
-          ),
-          slides:
-            propagateUrl && newUrl !== oldUrl
-              ? prev.slides.map((slide) =>
-                  slide.imageUrl === oldUrl
-                    ? { ...slide, imageUrl: newUrl, imageAlt: newAlt }
-                    : slide
-                )
-              : prev.slides,
-          projects:
-            propagateUrl && newUrl !== oldUrl
-              ? prev.projects.map((project) =>
-                  project.imageUrl === oldUrl
-                    ? { ...project, imageUrl: newUrl, imageAlt: newAlt }
-                    : project
-                )
-              : prev.projects,
+      try {
+        const res = await fetch(`/api/admin/media/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: patch.url,
+            publicId: patch.publicId,
+            altText: patch.alt,
+            label: patch.label,
+            category: patch.category,
+            propagateUrl,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          asset?: AdminMediaAsset;
+          error?: string;
         };
-      });
-      notify('Media asset updated.');
+        if (res.ok && data.asset) {
+          const updatedAsset = data.asset;
+          setState((prev) => {
+            const old = prev.mediaAssets.find((item) => item.id === id);
+            const oldUrl = old?.url;
+            return {
+              ...prev,
+              mediaAssets: prev.mediaAssets.map((item) =>
+                item.id === id ? updatedAsset : item
+              ),
+              slides:
+                propagateUrl && oldUrl && updatedAsset.url !== oldUrl
+                  ? prev.slides.map((slide) =>
+                      slide.imageUrl === oldUrl
+                        ? {
+                            ...slide,
+                            imageUrl: updatedAsset.url,
+                            imageAlt: updatedAsset.alt,
+                          }
+                        : slide
+                    )
+                  : prev.slides,
+              projects:
+                propagateUrl && oldUrl && updatedAsset.url !== oldUrl
+                  ? prev.projects.map((project) =>
+                      project.imageUrl === oldUrl
+                        ? {
+                            ...project,
+                            imageUrl: updatedAsset.url,
+                            imageAlt: updatedAsset.alt,
+                          }
+                        : project
+                    )
+                  : prev.projects,
+            };
+          });
+          notify('Media asset updated.');
+        } else {
+          notify(data.error ?? 'Failed to update media asset.');
+        }
+      } catch {
+        notify('Network error while updating media asset.');
+      }
     },
     [notify]
   );
 
   const deleteMediaAsset = useCallback(
-    (id: string) => {
-      setState((prev) => ({
-        ...prev,
-        mediaAssets: prev.mediaAssets.filter((item) => item.id !== id),
-      }));
-      notify('Media entry removed from library.');
+    async (id: string) => {
+      try {
+        const res = await fetch(`/api/admin/media/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+        if (res.ok) {
+          setState((prev) => ({
+            ...prev,
+            mediaAssets: prev.mediaAssets.filter((item) => item.id !== id),
+          }));
+          notify('Media entry removed from library.');
+        } else {
+          notify('Unable to remove media entry.');
+        }
+      } catch {
+        notify('Network error while removing media entry.');
+      }
     },
     [notify]
   );
 
   const addProject = useCallback(
-    (project: Omit<ProjectItem, 'id'>) => {
-      const id = `project-${Date.now()}`;
-      setState((prev) => ({
-        ...prev,
-        projects: [{ ...project, id }, ...prev.projects],
-      }));
-      notify('Project added to portfolio manager.');
+    async (project: Omit<ProjectItem, 'id'>) => {
+      try {
+        const res = await fetch('/api/admin/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(project),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          project?: ProjectItem;
+          error?: string;
+        };
+        if (res.ok && data.project) {
+          setState((prev) => ({
+            ...prev,
+            projects: [data.project!, ...prev.projects],
+          }));
+          notify('Project saved to portfolio.');
+        } else {
+          notify(data.error ?? 'Unable to save project.');
+        }
+      } catch {
+        notify('Network error while saving project.');
+      }
     },
     [notify]
   );
 
   const updateProject = useCallback(
-    (id: string, patch: Partial<ProjectItem>) => {
-      setState((prev) => ({
-        ...prev,
-        projects: prev.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
-      }));
-      notify('Project details updated.');
+    async (id: string, patch: Partial<ProjectItem>) => {
+      try {
+        const res = await fetch(
+          `/api/admin/projects/${encodeURIComponent(id)}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+          }
+        );
+        const data = (await res.json().catch(() => ({}))) as {
+          project?: ProjectItem;
+          error?: string;
+        };
+        if (res.ok && data.project) {
+          setState((prev) => ({
+            ...prev,
+            projects: prev.projects.map((p) => (p.id === id ? data.project! : p)),
+          }));
+          notify('Project details saved.');
+        } else {
+          notify(data.error ?? 'Unable to update project.');
+        }
+      } catch {
+        notify('Network error while updating project.');
+      }
     },
     [notify]
   );
 
   const deleteProject = useCallback(
-    (id: string) => {
-      setState((prev) => ({
-        ...prev,
-        projects: prev.projects.filter((p) => p.id !== id),
-      }));
-      notify('Project removed.');
+    async (id: string) => {
+      try {
+        const res = await fetch(
+          `/api/admin/projects/${encodeURIComponent(id)}`,
+          { method: 'DELETE' }
+        );
+        if (res.ok) {
+          setState((prev) => ({
+            ...prev,
+            projects: prev.projects.filter((p) => p.id !== id),
+          }));
+          notify('Project removed.');
+        } else {
+          notify('Unable to remove project.');
+        }
+      } catch {
+        notify('Network error while removing project.');
+      }
     },
     [notify]
   );
 
   const addTestimonial = useCallback(
-    (testimonial: Omit<TestimonialItem, 'id'>) => {
-      const id = `testimonial-${Date.now()}`;
-      setState((prev) => ({
-        ...prev,
-        testimonials: [{ ...testimonial, id }, ...prev.testimonials],
-      }));
-      notify('Client review added.');
+    async (testimonial: Omit<TestimonialItem, 'id'>) => {
+      try {
+        const res = await fetch('/api/admin/testimonials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(testimonial),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          testimonial?: TestimonialItem;
+          error?: string;
+        };
+        if (res.ok && data.testimonial) {
+          setState((prev) => ({
+            ...prev,
+            testimonials: [data.testimonial!, ...prev.testimonials],
+          }));
+          notify('Client review saved.');
+        } else {
+          notify(data.error ?? 'Unable to save review.');
+        }
+      } catch {
+        notify('Network error while saving review.');
+      }
     },
     [notify]
   );
 
   const updateTestimonial = useCallback(
-    (id: string, patch: Partial<TestimonialItem>) => {
-      setState((prev) => ({
-        ...prev,
-        testimonials: prev.testimonials.map((t) =>
-          t.id === id ? { ...t, ...patch } : t
-        ),
-      }));
-      notify('Testimonial updated.');
+    async (id: string, patch: Partial<TestimonialItem>) => {
+      try {
+        const res = await fetch(
+          `/api/admin/testimonials/${encodeURIComponent(id)}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+          }
+        );
+        const data = (await res.json().catch(() => ({}))) as {
+          testimonial?: TestimonialItem;
+          error?: string;
+        };
+        if (res.ok && data.testimonial) {
+          setState((prev) => ({
+            ...prev,
+            testimonials: prev.testimonials.map((t) =>
+              t.id === id ? data.testimonial! : t
+            ),
+          }));
+          notify('Testimonial updated.');
+        } else {
+          notify(data.error ?? 'Unable to update testimonial.');
+        }
+      } catch {
+        notify('Network error while updating testimonial.');
+      }
     },
     [notify]
   );
 
   const deleteTestimonial = useCallback(
-    (id: string) => {
-      setState((prev) => ({
-        ...prev,
-        testimonials: prev.testimonials.filter((t) => t.id !== id),
-      }));
-      notify('Testimonial removed.');
+    async (id: string) => {
+      try {
+        const res = await fetch(
+          `/api/admin/testimonials/${encodeURIComponent(id)}`,
+          { method: 'DELETE' }
+        );
+        if (res.ok) {
+          setState((prev) => ({
+            ...prev,
+            testimonials: prev.testimonials.filter((t) => t.id !== id),
+          }));
+          notify('Testimonial removed.');
+        } else {
+          notify('Unable to remove testimonial.');
+        }
+      } catch {
+        notify('Network error while removing testimonial.');
+      }
     },
     [notify]
   );
 
   const updateInquiryStatus = useCallback(
-    (id: string, status: InquiryStatus) => {
+    async (id: string, status: InquiryStatus) => {
       setState((prev) => ({
         ...prev,
         inquiries: prev.inquiries.map((inq) =>
           inq.id === id ? { ...inq, status } : inq
         ),
       }));
-      notify(`Inquiry status changed to ${status}.`);
+      try {
+        const res = await fetch(
+          `/api/admin/inquiries/${encodeURIComponent(id)}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status }),
+          }
+        );
+        if (res.ok) {
+          notify(`Inquiry status updated to ${status}.`);
+        } else {
+          notify('Unable to update inquiry status.');
+        }
+      } catch {
+        notify('Network error while updating inquiry status.');
+      }
     },
     [notify]
   );
 
-  const resetAllToDefaults = useCallback(() => {
-    const fresh = buildInitialAdminState();
-    setState(fresh);
+  const resetAllToDefaults = useCallback(async () => {
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      const res = await fetch('/api/admin/workspace', { method: 'POST' });
+      const data = (await res.json().catch(() => ({}))) as {
+        workspace?: AdminWorkspaceState;
+        error?: string;
+      };
+      if (res.ok && data.workspace) {
+        setState(data.workspace);
+        notify('Workspace restored to default Kudos dataset.');
+        return;
+      }
+      notify(data.error ?? 'Only Administrators can reset the full workspace.');
     } catch {
-      // ignore
+      notify('Network error while resetting workspace.');
     }
-    notify('Workspace reset to default Kudos dataset.');
   }, [notify]);
 
   const value = useMemo<AdminContextValue>(
     () => ({
       state,
+      storageMode,
+      cloudinaryConfigured,
       isHydrated,
       lastSavedNote,
       clearLastSavedNote,
@@ -380,6 +698,8 @@ export function AdminStateProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
+      storageMode,
+      cloudinaryConfigured,
       isHydrated,
       lastSavedNote,
       clearLastSavedNote,

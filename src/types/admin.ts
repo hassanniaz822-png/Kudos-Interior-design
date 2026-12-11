@@ -24,6 +24,8 @@ export interface AdminMediaAsset {
   category: AdminMediaCategory;
   label: string;
   url: string;
+  publicId?: string | null;
+  sortOrder?: number;
   alt: string;
   isCustom?: boolean;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import type { ContactPageCopy } from '@/types/content';
 import { Button } from '@/components/ui/Button';
@@ -23,7 +23,28 @@ type FormErrors = Partial<Record<keyof FormState, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function inferPreferredType(
+  pathname: string,
+  service: string
+): 'Showroom Consultation' | 'Home Measure' | 'Project Quote' {
+  const lowerPath = pathname.toLowerCase();
+  const lowerService = service.toLowerCase();
+
+  if (
+    lowerPath.includes('home-measure') ||
+    lowerPath.includes('home-visit') ||
+    lowerService.includes('wardrobe')
+  ) {
+    return 'Home Measure';
+  }
+  if (lowerPath.includes('quote') || lowerService.includes('contract')) {
+    return 'Project Quote';
+  }
+  return 'Showroom Consultation';
+}
+
 export function ContactForm({ formCopy }: ContactFormProps) {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [values, setValues] = useState<FormState>({
     name: '',
@@ -34,6 +55,8 @@ export function ContactForm({ formCopy }: ContactFormProps) {
     message: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Pre-fill service / context when arriving from a specific range or project card
@@ -83,6 +106,7 @@ export function ContactForm({ formCopy }: ContactFormProps) {
 
   const handleChange = (field: keyof FormState, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
+    if (submitError) setSubmitError(null);
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -92,15 +116,54 @@ export function ContactForm({ formCopy }: ContactFormProps) {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const validationErrors = validate(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+
     setErrors({});
-    setIsSubmitted(true);
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: values.name.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          postcode: values.postcode.trim(),
+          service: values.service.trim(),
+          preferredType: inferPreferredType(pathname || '', values.service),
+          message: values.message.trim(),
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !data.ok) {
+        setSubmitError(
+          data.error ??
+            'Unable to send your consultation request. Please check your details and try again.'
+        );
+        return;
+      }
+
+      setIsSubmitted(true);
+    } catch {
+      setSubmitError(
+        'Network error while submitting your request. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -113,6 +176,7 @@ export function ContactForm({ formCopy }: ContactFormProps) {
       message: '',
     });
     setErrors({});
+    setSubmitError(null);
     setIsSubmitted(false);
   };
 
@@ -347,9 +411,24 @@ export function ContactForm({ formCopy }: ContactFormProps) {
           )}
         </div>
 
+        {submitError && (
+          <p
+            role="alert"
+            className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-4 py-3"
+          >
+            {submitError}
+          </p>
+        )}
+
         <div className="pt-2">
-          <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto">
-            {formCopy.submitLabel}
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            disabled={isSubmitting}
+            className="w-full sm:w-auto disabled:opacity-60"
+          >
+            {isSubmitting ? 'Submitting Request...' : formCopy.submitLabel}
           </Button>
         </div>
       </form>

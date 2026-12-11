@@ -44,9 +44,9 @@ export function AdminSlidesManager() {
   const selectedSlide =
     state.slides.find((s) => s.id === selectedSlideId) ?? state.slides[0] ?? null;
 
-  const handleAddSlide = () => {
+  const handleAddSlide = async () => {
     const defaultMedia = state.mediaAssets[0];
-    const newId = addSlide({
+    const newId = await addSlide({
       headline: 'New Bespoke Design Showcase',
       subheadline:
         'Explore tailored German kitchens and fitted storage crafted for your North London home.',
@@ -56,12 +56,14 @@ export function AdminSlidesManager() {
       imageAlt: defaultMedia?.alt ?? 'Kudos Interior Designs Showcase',
       isActive: true,
     });
-    setSelectedSlideId(newId);
+    if (newId) {
+      setSelectedSlideId(newId);
+    }
   };
 
   const handleDelete = (id: string) => {
     const remaining = state.slides.filter((s) => s.id !== id);
-    deleteSlide(id);
+    void deleteSlide(id);
     if (selectedSlideId === id) {
       setSelectedSlideId(remaining[0]?.id ?? '');
     }
