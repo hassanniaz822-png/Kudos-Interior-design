@@ -148,6 +148,9 @@ export function AdminLoginForm({
               type="email"
               required
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="name@kudosinteriordesigns.co.uk"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -172,6 +175,9 @@ export function AdminLoginForm({
                 autoComplete={
                   isSetupMode ? 'new-password' : 'current-password'
                 }
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder={
                   isSetupMode
                     ? 'Minimum 8 characters'
@@ -185,6 +191,7 @@ export function AdminLoginForm({
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#535353] hover:text-[#202020] cursor-pointer"
               >
                 {showPassword ? (

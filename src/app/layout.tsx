@@ -39,12 +39,22 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: 'German Kitchens, Fitted Wardrobes, Floorings | Kudos Interior Designs Harrow',
+    default: 'German Kitchens, Flooring & Quality Fitted Wardrobes Harrow',
     template: `%s | ${siteSettings.brandName}`,
   },
   description: siteSettings.description,
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/icon-270.png', type: 'image/png', sizes: '270x270' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
-    title: 'German Kitchens, Fitted Wardrobes, Floorings | Kudos Interior Designs Harrow',
+    title: 'German Kitchens, Flooring & Quality Fitted Wardrobes Harrow',
     description: siteSettings.description,
     type: 'website',
   },

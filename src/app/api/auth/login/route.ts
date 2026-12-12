@@ -43,8 +43,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const normalizedEmail = parsed.data.email.trim().toLowerCase();
+
   const authResult = await authenticateUser(
-    parsed.data.email,
+    normalizedEmail,
     parsed.data.password
   );
 
